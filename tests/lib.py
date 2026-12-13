@@ -53,6 +53,7 @@ def page(br, w=390, h=800, errs=None):
     if errs is not None:
         pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(URL); pg.wait_for_function('typeof S=="object"&&typeof render=="function"')
+    pg.wait_for_timeout(1000)  # بعد تنبيه الأسطر غير المكتملة عند الفتح (900ms) حتى لا يتسابق مع الاختبار
     return pg
 
 def go(pg, t):

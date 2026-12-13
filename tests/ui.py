@@ -19,8 +19,14 @@ def main(br):
             go(pg, s); o = overflow(pg)
             t.ok(f'{w} {s}: بلا تجاوز للعرض', o['page'] <= 0, o); t.ok(f'{w} {s}: أقصى 3 تبويبات', o['tabs'] <= 3 and o['nav'] <= 0, o)
         pg.evaluate('()=>{go("off");sel=S.offs[0];render()}'); o = overflow(pg); t.ok(f'{w} كشف مورد بلا تجاوز', o['page'] <= 0, o)
+        for m in ('all', 'det'):
+            x = pg.evaluate('m=>{STM=m;render();return[...document.querySelectorAll(".xt-w")].map(e=>[e.scrollWidth,e.clientWidth])}', m)
+            t.ok(f'{w} كشف {m}: جدول Excel بلا تمرير أفقي', x and all(a <= b for a, b in x), x)
+        pg.evaluate('()=>{STM="all"}')
         pg.evaluate('()=>{go("sdy");DYD=S.stock[0].d;render()}'); o = overflow(pg); t.ok(f'{w} تفاصيل اليوم بلا تجاوز', o['page'] <= 0, o)
         pg.evaluate('()=>{DYD="";go("sti")}')
+        x = pg.evaluate('()=>{const e=document.querySelector("#sd_tbl")&&document.querySelector(".xt-w");return e?[e.scrollWidth,e.clientWidth]:null}')
+        t.ok(f'{w} جدول الفاتورة بلا تمرير أفقي', x and x[0] <= x[1], x)
         t.ok(f'{w} لا أخطاء JS', not errs, errs[:3]); pg.context.close()
 
     pg = page(br); seed(pg); go(pg, 'sti')
@@ -44,7 +50,7 @@ def main(br):
     t.ok('اسم manifest', man['name'] == 'حسبة الموردين' and man['short_name'] == 'حسبة الموردين', man['name'])
     t.ok('لا «المكاتب/مكتب» في النصوص', not re.search('مكاتب|مكتب|دلال', html + json.dumps(man, ensure_ascii=False)))
     t.ok('عنوان الرئيسية', 'حسبة الموردين' in pg.evaluate('()=>{go("home");return $("hd").innerText}'))
-    go(pg, 'vs'); t.ok('عنوان شاشة السند «سند دفع للمورد»', 'سند دفع للمورد' in pg.inner_text('#app h1') and 'القبض' not in pg.inner_text('#app'), pg.inner_text('#app h1'))
+    go(pg, 'vs'); tt = pg.evaluate('()=>$("hd").innerText+" | "+$("app").innerText'); t.ok('عنوان شاشة السند «سند دفع للمورد» ولا «قبض»', 'سند دفع للمورد' in tt and 'القبض' not in tt and 'العميل' not in tt, tt[:120])
     t.done()
 
 run(main)

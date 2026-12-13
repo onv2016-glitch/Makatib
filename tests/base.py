@@ -96,6 +96,16 @@ def main(br):
     s = S(pg); t.eq('بعد تعديل العدد وحذف صنف', pg.evaluate('acc("مورد أ","0","9").rem'), oracle(s, 'مورد أ')['rem'])
     t.ok('الصنف المحذوف ملغى لا ممسوح', any(b['id'] == L[1]['id'] and b.get('x') for b in s['stock']))
 
+    # 10ب) إلغاء فاتورة استلام كاملة: تبقى السجلات (x=1) ويرجع رصيد المورد
+    pi = pg.evaluate('''()=>{S.sd.d=iso(new Date());S.sd.lines=[{item:"صنف ز",off:"مورد د",q:3,b:10},{item:"صنف ح",off:"مورد د",q:1,b:5}];saveStock2();return S.n.p-1}''')
+    t.eq('رصيد مورد د قبل الإلغاء', pg.evaluate('acc("مورد د","0","9").rem'), 35)
+    n0 = len(S(pg)['stock'])
+    pg.evaluate('pi=>ivEdit(pi)', pi); pg.wait_for_timeout(60); pg.evaluate('ivCancel()'); pg.wait_for_timeout(60); okm(pg)
+    s = S(pg)
+    t.eq('رصيد مورد د بعد الإلغاء', pg.evaluate('acc("مورد د","0","9").rem'), 0)
+    t.ok('الإلغاء لا يمسح السجلات', len(s['stock']) == n0 and all(b.get('x') for b in s['stock'] if b['pi'] == pi))
+    t.ok('الإلغاء مسجَّل في السجل', 'إلغاء فاتورة استلام م-%d' % pi in pg.evaluate('LOGS.map(l=>l.m).join("|")'))
+
     # 11) إعادة فتح التطبيق تحفظ البيانات + النسخة الاحتياطية
     before = {n: oracle(s, n)['rem'] for n in suppliers(s)}
     pg.reload(); pg.wait_for_function('typeof S=="object"')
@@ -110,6 +120,10 @@ def main(br):
     go(pg, 'log'); t.ok('السجل فيه عمليات', pg.evaluate('LOGS.length') >= 6)
     t.ok('بصمة السجل سليمة', pg.evaluate('lgVerify().ok'))
     t.ok('لا أخطاء JS', not errs, errs)
+    # 10ج) تنبيه الأسطر غير المكتملة لا يغطي نافذة تأكيد مفتوحة
+    ok = pg.evaluate('''()=>{S.sd.d="2026-01-02";S.sd.lines=[{item:"صنف ط",off:"مورد د",q:1,b:0,pp:1}];saveStock2();ask("اختبار",()=>{});pendAlert();const k=!!document.querySelector("#m #ok");$("m").style.display="none";return k}''')
+    t.ok('التنبيه لا يغطي نافذة مفتوحة', ok)
+
     t.done()
 
 run(main)
