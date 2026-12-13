@@ -84,6 +84,13 @@ nav button.on{color:var(--nvo);box-shadow:inset 0 -3px 0 var(--acc)}
 .mini{display:flex;gap:5px;justify-content:center;padding:12px 8px;border-radius:10px;margin-bottom:8px}.mini i{display:block;width:22px;height:22px;border-radius:7px}
 .dh{display:flex;justify-content:space-between;align-items:center;padding:8px 2px 4px;margin-top:6px;font-size:13px;color:var(--mut);border-bottom:2px solid var(--bd)}.dh:first-child{margin-top:0}.dh b{color:var(--tx)}
 .tg{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--in);cursor:pointer;-webkit-tap-highlight-color:transparent}.tg i{width:46px;height:26px;border-radius:13px;background:var(--bd);position:relative;flex:none;transition:.2s}.tg i:after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:.2s}.tg.on i{background:var(--pri)}.tg.on i:after{left:23px}.tg.off{opacity:.55;cursor:default}
+/* الطلبات (منقولة من Tajer v73) */
+.c-n{--tb:#d4f1c5;--tbd:#a2d78a}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .c-n{--tb:#2f4a1f;--tbd:#46702d}}:root[data-theme="dark"] .c-n{--tb:#2f4a1f;--tbd:#46702d}:root[data-style="b"] .tl.c-n{--tb:#65a30d;--tbd:#3f6212}
+.ordl{margin-top:2px}.ogh{font-weight:700;margin:14px 4px 6px;font-size:15px}
+.oln{display:grid;grid-template-columns:1fr 92px;gap:2px 10px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--bd)}.oln:last-child{border-bottom:0}.olt>b{display:block}.olt small{font-size:12.5px}
+.oln .oa{margin:0;padding:8px 6px;text-align:center;min-height:40px}.oln input.oa.bad{border-color:var(--neg)}.oln .oa.ro{display:block;font-weight:700;padding:0}.oln .ost{grid-column:1/-1;font-size:12.5px;color:var(--mut)}.oln .ost:empty{display:none}
+.ordt{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}.ordt th.num{width:62px}.ordt td{white-space:normal;overflow-wrap:anywhere;word-break:break-word}.ordt small{white-space:normal;line-height:1.6}.ordb{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:6px;margin-top:8px}.ordb button{margin:0;padding:9px 4px;font-size:14px}.ofh,.ofl{display:grid;grid-template-columns:1fr 92px 40px;gap:6px;align-items:center}.ofh{font-size:12.5px;color:var(--mut);margin:12px 0 4px;padding:0 2px}.ofl{margin-bottom:6px}.ofl input{padding:11px 10px;min-width:0}.ofl input[id^=of_q]{text-align:center}.ost-sel{width:auto;flex:0 0 auto;padding:6px 8px;font-size:14px}.ordt th,.ordt td{padding:8px 6px;border-bottom:1px solid var(--bd);text-align:right;vertical-align:top}.ordt th{color:var(--mut);font-weight:600;font-size:12.5px}.ordt td:nth-child(2) b{font-size:16px}
+.ords{width:100%;margin:6px 0 0}
 /* جداول بشكل Excel (منقولة من Tajer v72) */
 .xt-w{overflow:auto;max-height:62vh;border:1px solid var(--bd);border-radius:10px;margin:8px 0;-webkit-overflow-scrolling:touch;background:var(--card)}
 .xt{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
@@ -118,8 +125,8 @@ let HAD=null,RDY=true;try{HAD=localStorage.getItem(K);S=JSON.parse(HAD)}catch(e)
 RDY=!!HAD;
 if(!S||!S.items)S={items:DEF.split('،').map(n=>({n,p:1,b:''})),stock:[]};
 /* شكل الحالة S (الحقول القديمة من نسخ سابقة تبقى كما هي ولا تُحذف):
- stock أسطر فواتير الاستلام · vch سندات الصرف · ob الأرصدة الافتتاحية · offs الموردون · items الأصناف · sd مسودة فاتورة الاستلام · n عدّادات الترقيم {p فاتورة، d سطر، s سند} */
-function norm(){DV++;S.items=S.items||[];S.stock=S.stock||[];S.vch=S.vch||[];S.ob=S.ob||[];S.offs=S.offs||[];S.n=S.n||{};S.n.p=S.n.p||1;S.n.d=S.n.d||1;S.n.s=S.n.s||1;
+ stock أسطر فواتير الاستلام · vch سندات الصرف · ob الأرصدة الافتتاحية · offs الموردون · items الأصناف · sd مسودة فاتورة الاستلام · ord الطلبات (قائمة تجهيز، لا تدخل الرصيد) · n عدّادات الترقيم {p فاتورة، d سطر، s سند} */
+function norm(){DV++;S.items=S.items||[];S.stock=S.stock||[];S.vch=S.vch||[];S.ob=S.ob||[];S.ord=S.ord||[];S.offs=S.offs||[];S.n=S.n||{};S.n.p=S.n.p||1;S.n.d=S.n.d||1;S.n.s=S.n.s||1;
  S.me=S.me||{name:'',ph:'',ad:''};S.me.ad=S.me.ad||'';S.sd=S.sd||{d:'',t:'',tm:'',off:'',lines:[]};S.log=S.log||[];if(S.logKeep==null)S.logKeep=12}
 norm();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
@@ -141,6 +148,7 @@ const ICP={
  ob:'<path d="M6 3v18"/><path d="M6 4h12l-2.5 4L18 12H6"/>',
  inv:'<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 13h6M12 10v6"/>',
  led:'<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+ ord:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 10h6M9 14h6M9 18h3"/>',
  stk:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
  vch:'<path d="M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21z"/><path d="M10 8h4M10 12h4"/>',
  box:'<path d="M4 8a2 2 0 0 1 2-2h11v3"/><rect x="3" y="8" width="18" height="12" rx="2"/><circle cx="16.5" cy="14" r="1.3"/>',
@@ -151,6 +159,7 @@ const ICP={
  search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'};
 const IC=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICP[k]}</svg>`;
 const SC=[
+ {id:'ord',t:'الطلبات',ic:'ord',c:'n',subs:[['ord','طلبات الموردين'],['ordt','إجمالي الطلبات']]},
  {id:'stk',t:'فواتير الاستلام',ic:'stk',c:'o',subs:[['sti','فاتورة استلام'],['sdy','الفاتورة اليومية']]},
  {id:'vch',t:'سند دفع للمورد',ic:'vch',c:'p',subs:[['vs','سند دفع']]},
  {id:'acc',t:'كشف حساب الموردين',ic:'led',c:'b',subs:[['off','الموردين']]},
@@ -158,8 +167,8 @@ const SC=[
  {id:'log',t:'السجل',ic:'log',c:'r',subs:[['log','السجل']]},
  {id:'set',t:'الإعدادات',ic:'set',c:'k',subs:[['sct','الموردين'],['sme','بياناتي والمظهر'],['sbk','النسخ الاحتياطي']]}
 ];
-const SEC_OF={sti:'stk',sdy:'stk',off:'acc',vs:'vch',ob:'ob',log:'log',set:'set',sct:'set',sme:'set',sbk:'set'};
-let LSUB={},PV=[];const VER='2026-12-13 · 26';
+const SEC_OF={ord:'ord',ordt:'ord',sti:'stk',sdy:'stk',off:'acc',vs:'vch',ob:'ob',log:'log',set:'set',sct:'set',sme:'set',sbk:'set'};
+let LSUB={},PV=[];const VER='2026-12-13 · 27';
 let NVS=[],PBK=0,LEAVING=0;
 function go(t,nopush){const t0=tab,sm=t0!=t&&SEC_OF[t0]&&SEC_OF[t0]==SEC_OF[t];if(t!=tab&&!nopush&&!PBK&&!sm){NVS.push(tab);if(NVS.length>30)NVS.shift()}if(t!=tab){po=0;QS='';vp='';DYD=''}tab=t;sel=null;if(t!='sti')LS=null;const c=SEC_OF[t];if(c)LSUB[c]=t;render();try{if(!nopush){if(sm)history.replaceState({t},'');else history.pushState({t},'')}window.scrollTo(0,0)}catch(e){}}
 try{window.addEventListener('popstate',e=>{const t=e.state&&e.state.t||'home';if(LEAVING){LEAVING=0;go(t,1);return}if(t!=tab&&dirtyForm()){try{history.pushState({t:tab},'')}catch(x){}leaveAsk(()=>{LEAVING=1;history.back()});return}go(t,1)});history.replaceState({t:'home'},'')}catch(e){}
@@ -171,7 +180,7 @@ function vHome(){const tl=sc=>`<button class="tl c-${sc.c}" onclick="go('${LSUB[
  return bkWarn()+pendCard()+`<div class="card" style="text-align:center"><small class="mut">إجمالي المتبقي عليك للموردين</small><div class="big ${tot>0.005?'neg':''}">${M(tot)}</div></div><div class="sm4" style="grid-template-columns:1fr 1fr"><div class="st"><small>استلمتَ هذا الشهر</small><b>${M(got)}</b></div><div class="st"><small>دفعتَ هذا الشهر</small><b class="pos">${M(paid)}</b></div></div>`+(N.length?`<h2>المتبقي لكل مورد</h2><div class="card">${N.map(x=>`<div class="li" onclick="go('off');sel=${esc(JSON.stringify(x[0]))};render()"><b>${esc(x[0])}</b><b class="${x[1]>0.005?'neg':'pos'}">${x[1]>0.005?M(x[1]):'زيادة '+M(-x[1])}</b></div>`).join('')}</div>`:'')+`<div class="hg">${SC.map(tl).join('')}</div><small class="mut" style="display:block;text-align:center;margin-top:8px">الإصدار ${VER}</small>`}
 const vLog=()=>'<h1>السجل</h1>'+logCard();
 function render(){render0();if(!DRG&&!SWT)swClean();postRender()}
-const viewMap=()=>({home:vHome,fnd:vFind,sti:vInvS,sdy:vDay,ob:vOb,off:vSt,vs:vVch,log:vLog,set:()=>vSet('i'),sct:()=>vSet('t'),sme:()=>vSet('m'),sbk:()=>vSet('b')});
+const viewMap=()=>({home:vHome,ord:vOrd,ordt:vOrdT,fnd:vFind,sti:vInvS,sdy:vDay,ob:vOb,off:vSt,vs:vVch,log:vLog,set:()=>vSet('i'),sct:()=>vSet('t'),sme:()=>vSet('m'),sbk:()=>vSet('b')});
 function render0(){const sc=SC.find(x=>x.id==SEC_OF[tab]);$('hd').innerHTML=hdr(sc);
  $('nav').innerHTML=sc&&sc.subs.length>1?sc.subs.map(([k,l])=>`<button class="${tab==k?'on':''}" onclick="goU('${k}')">${l}</button>`).join(''):'';
  $('app').innerHTML=h1x(tab,viewMap()[tab]());document.querySelectorAll('#app input').forEach(i=>i.enterKeyHint=['va','vph'].includes(i.id)?'done':'next');if(tab=='sti')calc();if(tab=='fnd'){fres();const e=$('fq');if(e&&e.focus&&!FQ)e.focus()}flt()}
@@ -474,7 +483,7 @@ function addName2(){const n=$('nm_off').value.trim();if(!n)return toast('اكت�
 function delName(i){ask('حذف الاسم من القائمة؟ (فواتيره القديمة تبقى في الكشوفات)',()=>{lg('other','حذف مورد من القائمة: '+S.offs[i]);S.offs.splice(i,1);save();render()})}
 function renName(i){mBox(`<p>تعديل الاسم</p><input id="rn" value="${esc(S.offs[i])}"><div class="row"><button class="alt" onclick="$('m').style.display='none'">إلغاء</button><button onclick="doRen(${i})">حفظ</button></div>`)}
 function doRen(i){const L=S.offs,o=L[i],n=$('rn').value.trim();if(!n)return toast('اكتب الاسم');if(n==o){$('m').style.display='none';return}
- const run=()=>{lg('other','إعادة تسمية مورد: '+o+' ← '+n);S.stock.forEach(b=>{if(b.off==o)b.off=n});S.vch.forEach(v=>{if(v.k=='s'&&v.w==o)v.w=n});S.ob.forEach(x=>{if(x.t=='off'&&x.n==o)x.n=n});S.sd.lines.forEach(r=>{if(r.off==o)r.off=n});if(S.sd.off==o)S.sd.off=n;
+ const run=()=>{lg('other','إعادة تسمية مورد: '+o+' ← '+n);S.stock.forEach(b=>{if(b.off==o)b.off=n});S.vch.forEach(v=>{if(v.k=='s'&&v.w==o)v.w=n});S.ob.forEach(x=>{if(x.t=='off'&&x.n==o)x.n=n});S.sd.lines.forEach(r=>{if(r.off==o)r.off=n});if(S.sd.off==o)S.sd.off=n;S.ord.forEach(x=>{if(x.off==o)x.off=n});
   if(L.includes(n))L.splice(i,1);else L[i]=n;save();$('m').style.display='none';render();toast('تم التعديل ✓')};
  if(L.includes(n))ask('الاسم موجود مسبقاً. دمج الحسابين في حساب واحد؟',run);else run()}
 /* الأرقام العربية + البحث + التصدير إلى Excel */
@@ -595,7 +604,7 @@ uiApply();
 const vUi=()=>`<h1>المظهر</h1><div class="card"><b>التصميم</b><div class="row" style="margin-top:10px"><button class="sty ${UI.st!='b'?'on':''}" onclick="uiSet('st','a')"><div class="mini" style="background:#f3f6f0;border:1px solid #dce4d8"><i style="background:#fbdcc0"></i><i style="background:#cfe3f8"></i><i style="background:#fbeeb8"></i></div>الأخضر الهادئ</button><button class="sty ${UI.st=='b'?'on':''}" onclick="uiSet('st','b')"><div class="mini" style="background:#14284b"><i style="background:linear-gradient(155deg,#f08c2b,#c25f0b)"></i><i style="background:linear-gradient(155deg,#3b82f0,#1f56b8)"></i><i style="background:linear-gradient(155deg,#e8b422,#b0840c)"></i></div>الكحلي والذهبي</button></div><label>الإضاءة</label><div class="seg">${[['auto','تلقائي'],['light','فاتح'],['dark','داكن']].map(([k,l])=>`<button class="${UI.th==k?'on':''}" onclick="uiSet('th','${k}')">${l}</button>`).join('')}</div><label>التنقل بالسحب بين التبويبات</label><div class="seg"><button class="${UI.sw!==0?'on':''}" onclick="uiSet('sw',1)">تشغيل</button><button class="${UI.sw===0?'on':''}" onclick="uiSet('sw',0)">إيقاف</button></div><small class="mut" style="display:block;margin-top:8px">السحب لا يعمل إذا كان في الصفحة كتابة غير محفوظة. المظهر والسحب يُحفظان على هذا الجهاز فقط.</small></div>`;
 function vSet(m){const B={i:`<h1>الأصناف</h1><input id="qs" type="search" placeholder="🔍 بحث في الأصناف" value="${esc(QS)}" oninput="QS=this.value;flt()" style="margin-bottom:12px"><div class="card"><div class="row"><input id="ni" placeholder="صنف جديد"><button style="margin:0" onclick="addItem()">إضافة صنف</button></div></div>
  <div class="card">${S.items.map((i,x)=>`<div class="li pr" data-n="${esc(i.n)}"><span>${esc(i.n)}</span><span style="display:flex;gap:6px;align-items:center"><button class="x" onclick="delItem(${x})">×</button></span></div>`).join('')}</div><div id="nores" class="card mut" style="display:none;text-align:center">ما فيه أصناف مطابقة.</div>`,t:`<h1>الموردين</h1><input id="qs" type="search" placeholder="🔍 بحث في الموردين" value="${esc(QS)}" oninput="QS=this.value;flt()" style="margin-bottom:12px">${nameCard()}`,m:vUi()+`<h1>بياناتي</h1><div class="card"><b>بياناتي (تظهر في السندات والكشوف)</b><label>الاسم</label><input value="${esc(S.me.name)}" onchange="S.me.name=this.value.trim();save()"><label>الجوال</label><input value="${esc(S.me.ph)}" inputmode="tel" onchange="S.me.ph=this.value.trim();save()"><label>العنوان (يظهر أعلى الفواتير)</label><input value="${esc(S.me.ad)}" placeholder="مثال: القصيم - بريدة" onchange="S.me.ad=this.value.trim();save()"></div>`,b:`<h1>النسخ الاحتياطي</h1><div class="card"><small class="mut">بياناتك في هذا المتصفح فقط. آخر نسخة: ${S.lastBackup?new Date(S.lastBackup).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn'):'لم تؤخذ بعد'}</small><button onclick="bkShare()">📤 إرسال نسخة احتياطية</button><textarea id="bk" rows="2" placeholder="الصق النسخة هنا للاسترجاع" style="margin-top:10px"></textarea><div class="row"><button class="alt" onclick="bkCopy()">نسخ النص</button><button class="alt" onclick="bkRestore()">استرجاع</button></div><label>أو من ملف</label><input type="file" accept=".json,.txt" onchange="bkFile(this)"></div><h2>مسح البيانات</h2><div class="card"><small class="mut">يمسح الفواتير والسندات والحسابات ويبدأ من جديد، ويستمر الترقيم من آخر رقم حتى لا تتكرر أرقام مستندات أُرسلت سابقاً. تبقى الأصناف وبياناتك الشخصية. خذ نسخة احتياطية قبل المسح إذا تحتاجها.</small><button style="background:var(--neg);color:#fff" onclick="wipe()">🗑️ مسح كل البيانات</button></div>`};return B[m||'i']}
-function wipe(){ask('مسح كل الفواتير والسندات والحسابات؟',()=>ask('تأكيد أخير: لا يمكن التراجع.',()=>{S.stock=[];S.vch=[];S.ob=[];S.sd={d:'',t:'',tm:'',off:'',lines:[]};S.offs=[];S.lastBackup=0;S.items.forEach(i=>i.b='');LS=null;sel=null;lg('other','مسح كل البيانات');save();render();toast('تم المسح')}))}
+function wipe(){ask('مسح كل الفواتير والسندات والحسابات؟',()=>ask('تأكيد أخير: لا يمكن التراجع.',()=>{S.stock=[];S.vch=[];S.ob=[];S.ord=[];OD.ed=null;S.sd={d:'',t:'',tm:'',off:'',lines:[]};S.offs=[];S.lastBackup=0;S.items.forEach(i=>i.b='');LS=null;sel=null;lg('other','مسح كل البيانات');save();render();toast('تم المسح')}))}
 function addItem(){const n=$('ni').value.trim();if(!n)return toast('اكتب اسم الصنف');if(S.items.some(i=>i.n==n))return toast('الصنف موجود');S.items.push({n,p:0,b:''});save();render()}
 function delItem(x){ask('حذف الصنف؟ (عملياتك تبقى)',()=>{S.items.splice(x,1);save();render()})}
 function saveFile(n,t){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download=n;document.body.appendChild(a);a.click();a.remove();toast('تم الحفظ ✓')}
@@ -604,6 +613,106 @@ async function bkShare(){S.lastBackup=Date.now();save();const t=JSON.stringify(S
 function bkCopy(){S.lastBackup=Date.now();save();const t=JSON.stringify(S),ta=$('bk');ta.value=t;ta.select();const ok=()=>toast('تم النسخ ✓'),fb=()=>{try{document.execCommand('copy');ok()}catch(e){toast('حدد النص وانسخه يدوياً')}};try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}}
 function bkFile(el){const fl=el.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{$('bk').value=r.result;bkRestore()};r.readAsText(fl)}
 function bkRestore(){try{const o=JSON.parse($('bk').value);if(!o||!o.items||!(o.stock||o.sales))throw 0;ask('سيتم استبدال البيانات الحالية. متأكد؟',()=>{S=o;S.log=[];norm();lg('other','استرجاع نسخة احتياطية');save();render();toast('تم الاسترجاع ✓')})}catch(e){toast('النسخة غير صحيحة')}}
+/* ===== الطلبات — منقولة من Tajer (v71 البيانات، v73 الواجهة) ومكيّفة للموردين. أي إصلاح لاحق في Tajer يُنقل يدوياً (WORKLOG «متابعة Tajer») =====
+   S.ord = [{id,d,off,st,L:[{item,q,a?}],note,bt,x (محذوف)}]
+   الطلب لمورد واحد. a = المتوفر: غير موجود = لم يُكتب، و0 = غير متوفر. d = اليوم (الرياض) و st:'n' داخلياً (للمزامنة لاحقاً، لا يظهران).
+   قائمة تجهيز ومرجع فقط: لا تمس الترقيم ولا رصيد المورد (acc لا يقرأ S.ord). لا يدخل الرصيد إلا بعد «تحويل إلى فاتورة استلام» ثم حفظ الفاتورة.
+   الفروق عن Tajer: off (المورد) بدل shop (العميل)، والتحويل يعبّئ مسودة فاتورة الاستلام S.sd بسعر «لم يصل» بدل فاتورة البيع، وزر «إرسال للمورد» نصاً. */
+let SY={on:0,role:'owner',exp:0};/* الحساب والدور: يُملأ في مرحلة الخادم. owner/dallal يكتبان الطلبات، accountant قراءة فقط */
+let OD={ed:null};
+const rToday=()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}catch(e){return iso(new Date())}};
+const ordCan=()=>!SY.on||((SY.role=='owner'||SY.role=='dallal')&&!SY.exp);
+const ordLive=()=>(S.ord||[]).filter(o=>!o.x);
+const ordAll=()=>ordLive().sort((a,b)=>String(a.off).localeCompare(String(b.off),'ar')||(a.bt||0)-(b.bt||0)||a.id-b.id);
+const ordQ=v=>{const x=parseFloat(nrm(String(v==null?'':v)));return isNaN(x)?0:x};
+const ordHasA=l=>l&&l.a!=null&&l.a!=='';
+// نص الحالة لسطر: «مطلوب 100 · متوفر 90 · ناقص 10» (أحمر)، أو ✓ عند التطابق، ولا شيء قبل كتابة المتوفر
+function ordStat(l){if(!ordHasA(l))return`مطلوب <b>${f(ordQ(l.q))}</b>`;const q=ordQ(l.q),a=ordQ(l.a),d=rd(q-a);
+ return d>0.0001?`مطلوب ${f(q)} · متوفر ${f(a)} · <b class="neg">ناقص ${f(d)}</b>`:`مطلوب ${f(q)} · متوفر ${f(a)} <b class="pos">✓</b>${d<-0.0001?' · زيادة '+f(-d):''}`}
+function vOrd(){const L=ordAll(),can=ordCan(),cs=new Set(L.map(o=>o.off)).size;
+ let h=`<h1>طلبات الموردين</h1>`;
+ if(OD.ed&&can)h+=ordForm();
+ if(can&&!OD.ed)h+=`<div class="row" style="margin-bottom:10px"><button id="od_new" onclick="ordNew()">＋ طلب جديد</button>${L.length?`<button class="alt" id="od_clr" style="color:var(--neg)" onclick="ordClr()">مسح الكل</button>`:''}</div>`;
+ if(!can&&SY.on)h+=`<div class="mut" style="margin-bottom:8px;font-size:13px">للعرض فقط</div>`;
+ if(L.length)h+=`<div class="mut" style="font-size:13px;margin-bottom:6px" id="od_sum">${L.length} طلب · ${cs} مورد</div>`;
+ let ps=null;
+ h+=L.length?L.map(o=>{const hd=o.off!==ps?`<div class="ogh">🏪 ${esc(o.off||'—')}</div>`:'';ps=o.off;
+  return hd+`<div class="card ordc" data-id="${o.id}">${o.note?`<small class="mut" style="display:block;margin-bottom:4px">📝 ${esc(o.note)}</small>`:''}
+  <div class="ordl">${(o.L||[]).map((l,i)=>`<div class="oln"><div class="olt"><b>${esc(l.item)}</b></div>${can?`<input class="oa" id="oa_${o.id}_${i}" inputmode="decimal" autocomplete="off" placeholder="المتوفر" aria-label="المتوفر من ${esc(l.item)}" value="${ordHasA(l)?esc(l.a):''}" oninput="ordA(${o.id},${i},this)" onchange="ordAL(${o.id},${i})">`:`<span class="oa ro">${ordHasA(l)?f(l.a):'—'}</span>`}<small class="ost" id="os_${o.id}_${i}">${ordStat(l)}</small></div>`).join('')}</div>
+  ${can?`<div class="ordb"><button class="alt" onclick="ordEdit(${o.id})">تعديل</button><button id="oi_${o.id}" onclick="ordRcv(${o.id})">تحويل إلى فاتورة استلام</button><button class="alt" style="color:var(--neg)" onclick="ordDel(${o.id})">حذف</button></div>`:''}<button class="alt ords" id="ow_${o.id}" onclick="ordSend(${o.id})">💬 إرسال الطلب للمورد (واتساب)</button></div>`}).join(''):`<div class="card mut">لا توجد طلبات.</div>`;
+ return h}
+// خانة «المتوفر»: تُحفظ فور الكتابة (بلا إعادة رسم حتى لا يضيع المؤشر). فارغ = لم يُكتب، 0 = غير متوفر
+function ordA(id,i,el){if(!ordCan())return;const o=(S.ord||[]).find(z=>z.id==id),l=o&&o.L&&o.L[i];if(!l)return;
+ const v=String(el.value).trim();if(v===''){delete l.a}else{const x=parseFloat(nrm(v));if(isNaN(x)||x<0){el.classList.add('bad');return}l.a=rd(x)}
+ el.classList.remove('bad');const s=$('os_'+id+'_'+i);if(s)s.innerHTML=ordStat(l);save()}
+function ordAL(id,i){if(!ordCan())return;const o=(S.ord||[]).find(z=>z.id==id),l=o&&o.L&&o.L[i];if(l)lg('edit','طلب '+o.off+' · '+l.item+' · المتوفر '+(ordHasA(l)?f(l.a):'—'))}
+// «مسح الكل»: حذف ناعم (x=1) لكل الطلبات بنفس آلية ordDel حتى تتزامن، وقيد واحد في السجل
+function ordClr(){if(!ordCan())return;const L=ordLive(),n=L.length;if(!n)return toast('لا توجد طلبات');
+ ask(`مسح كل الطلبات (${n} طلب)؟ لا يمكن التراجع`,()=>{L.forEach(o=>{o.x=1});lg('cancel','مسح كل الطلبات · '+n);OD.ed=null;save();render();toast('تم مسح الطلبات')})}
+// جدول الإجمالي: لكل صنف مجموع المطلوب والمتوفر (من الأسطر التي كُتب متوفرها) والناقص، مع الموردين وكمياتهم
+function ordTot(){const G={};ordLive().forEach(o=>(o.L||[]).forEach(l=>{if(!l.item)return;const g=G[l.item]=G[l.item]||{item:l.item,q:0,a:0,na:0,sh:0,c:[]};const q=ordQ(l.q);g.q=rd(g.q+q);
+  if(ordHasA(l)){const a=ordQ(l.a);g.a=rd(g.a+a);g.na++;g.sh=rd(g.sh+Math.max(0,q-a))}g.c.push({s:o.off||'—',q,a:ordHasA(l)?ordQ(l.a):null})}));
+ return Object.values(G).sort((a,b)=>a.item.localeCompare(b.item,'ar'))}
+function vOrdT(){const T=ordTot(),L=ordLive(),cs=new Set(L.map(o=>o.off)).size,sq=rd(T.reduce((a,g)=>a+g.q,0)),anyA=T.some(g=>g.na),allA=T.length&&T.every(g=>g.na==g.c.length),sa=rd(T.reduce((a,g)=>a+g.a,0)),ss=rd(T.reduce((a,g)=>a+g.sh,0));
+ const av=g=>g.na?f(g.a)+(g.na<g.c.length?'<small class="mut">جزئي</small>':''):'—';
+ return`<h1>إجمالي الطلبات</h1><div class="card"><div class="mut" style="font-size:13px;margin-bottom:8px">${L.length} طلب · ${cs} مورد</div>${T.length?`<div class="xt-w"><table class="xt ordt" id="ord_tot"><thead><tr><th>الصنف</th><th class="num">مطلوب</th><th class="num">متوفر</th><th class="num">ناقص</th></tr></thead><tbody>${T.map(g=>`<tr><td><b>${esc(g.item)}</b><small class="mut" style="display:block">${g.c.map(c=>esc(c.s)+' '+f(c.q)+(c.a!=null?' ('+f(c.a)+')':'')).join(' · ')}</small></td><td class="num"><b>${f(g.q)}</b></td><td class="num">${av(g)}</td><td class="num">${g.sh>0.0001?`<b class="neg">${f(g.sh)}</b>`:g.na&&g.na==g.c.length?'<b class="pos">✓</b>':'—'}</td></tr>`).join('')}</tbody><tfoot><tr><td>${T.length} صنف</td><td class="num"><b>${f(sq)}</b></td><td class="num">${anyA?f(sa):'—'}</td><td class="num">${ss>0.0001?`<b class="neg">${f(ss)}</b>`:allA?'✓':'—'}</td></tr></tfoot></table></div><small class="mut" style="display:block;margin-top:6px">بين القوسين: المتوفر لكل مورد. «جزئي» = لم يُكتب المتوفر لكل الموردين بعد.</small>`:'<span class="mut">لا توجد طلبات.</span>'}</div>`}
+// النموذج (إضافة/تعديل): المورد والصنف والعدد المطلوب فقط — القيم في OD.ed أثناء الكتابة حتى لا تضيع عند إعادة الرسم
+const ordL0=()=>({item:'',q:''});
+function ordNew(){if(!ordCan())return;OD.ed={off:'',note:'',L:[ordL0()]};render();setTimeout(()=>{const e=$('of_s');if(e)e.focus()},50)}
+// التعديل يحتفظ بالحقول المخفية (المتوفر a) كما هي
+function ordEdit(id){const o=(S.ord||[]).find(x=>x.id==id);if(!o||!ordCan())return;OD.ed=JSON.parse(JSON.stringify({id:o.id,off:o.off,note:o.note||'',L:(o.L||[]).map(l=>Object.assign({},l,{q:l.q}))}));if(!OD.ed.L.length)OD.ed.L.push(ordL0());render();window.scrollTo(0,0)}
+function ordForm(){const E=OD.ed;
+ return`<div class="card" id="of" style="border:1.5px solid var(--pri)"><b>${E.id?'تعديل طلب':'طلب جديد'}</b>
+ <label>المورد</label><input id="of_s" list="of_offs" value="${esc(E.off)}" oninput="OD.ed.off=this.value" placeholder="من قائمة الموردين أو اسم جديد" autocomplete="off"><datalist id="of_offs">${S.offs.map(s=>`<option value="${esc(s)}">`).join('')}</datalist>
+ <datalist id="of_items">${S.items.map(i=>`<option value="${esc(i.n)}">`).join('')}</datalist>
+ <div class="ofh"><span>الصنف</span><span>العدد المطلوب</span><span></span></div>${E.L.map((l,i)=>`<div class="ofl"><input id="of_i${i}" list="of_items" placeholder="الصنف" value="${esc(l.item)}" oninput="ordIn(${i},this,event)" onchange="ordPick(${i})" onkeydown="if(event.key=='Enter'){event.preventDefault();ordPick(${i},1)}" autocomplete="off" enterkeyhint="next"><input id="of_q${i}" inputmode="decimal" placeholder="العدد" value="${esc(l.q)}" oninput="OD.ed.L[${i}].q=this.value" onkeydown="if(event.key=='Enter'){event.preventDefault();ordLAdd()}" autocomplete="off" enterkeyhint="next"><button class="x" onclick="ordLDel(${i})" aria-label="حذف الصنف">×</button></div>`).join('')}
+ <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><button class="alt sm" id="of_add" onclick="ordLAdd()">＋ صنف</button><small id="of_lw" class="neg" style="display:none">أكمل الصنف والعدد أولاً</small></div>
+ <label>ملاحظة (اختياري)</label><input id="of_n" value="${esc(E.note)}" oninput="OD.ed.note=this.value" maxlength="200">
+ <div id="of_x" class="neg" style="display:none;margin:6px 0"></div>
+ <div class="row" style="margin-top:10px"><button id="of_b" onclick="ordSave()">حفظ الطلب</button><button class="alt" onclick="OD.ed=null;render()">إلغاء</button></div></div>`}
+// السرعة: اختيار الصنف من الاقتراحات (أو Enter) ينقل المؤشر لخانة العدد
+function ordIn(i,el,ev){OD.ed.L[i].item=el.value;if(ev&&(!ev.inputType||ev.inputType=='insertReplacementText')&&S.items.some(x=>x.n==el.value))ordPick(i)}
+function ordPick(i,force){const l=OD.ed&&OD.ed.L[i];if(!l||!String(l.item).trim())return;const q=$('of_q'+i);if(q&&(force||document.activeElement!==q))q.focus()}
+const ordLOk=l=>!!(l&&String(l.item||'').trim()&&ordQ(l.q)>0);
+// «＋ صنف» (أو Enter على العدد) يفتح سطراً جديداً فقط إذا السطر الأخير مكتمل — لا سطور فاضية متراكمة
+function ordLAdd(){const L=OD.ed.L,last=L[L.length-1],w=$('of_lw');
+ if(!ordLOk(last)){if(w)w.style.display='inline';const e=$((last&&String(last.item||'').trim()?'of_q':'of_i')+(L.length-1));if(e)e.focus();return}
+ L.push(ordL0());render();const e=$('of_i'+(L.length-1));if(e)e.focus()}
+function ordLDel(i){OD.ed.L.splice(i,1);if(!OD.ed.L.length)OD.ed.L.push(ordL0());render()}
+function ordSave(){if(!ordCan())return;const E=OD.ed,x=$('of_x'),bad=m=>{x.textContent=m;x.style.display='block'};
+ const off=String(E.off||'').trim().slice(0,80);if(!off)return bad('اكتب اسم المورد');
+ const L=[];for(const l of E.L){const item=String(l.item||'').trim().slice(0,60);if(!item&&!String(l.q||'').trim())continue;const q=ordQ(l.q);
+  if(!item)return bad('اكتب اسم الصنف');if(!(q>0))return bad('اكتب العدد لـ «'+item+'»');
+  const r=Object.assign({},l,{item,q:rd(q)});L.push(r)}
+ if(!L.length)return bad('أضف صنفاً واحداً على الأقل');if(L.length>100)return bad('الحد 100 صنف في الطلب');
+ const go2=add=>{if(add&&!S.offs.includes(off)){S.offs.push(off);lg('add','مورد جديد من طلب · '+off)}ordPut(E,off,L)};
+ const o0=E.id?(S.ord||[]).find(z=>z.id==E.id):null;
+ if(S.offs.includes(off)||(o0&&o0.off==off))return go2(0);/* تعديل طلب بنفس المورد: سُئل عنه عند الإضافة */
+ // مورد غير موجود في القائمة: نسأل هل يُضاف (نعم → يظهر في اقتراحات الطلبات والفواتير، لا → يبقى في الطلب فقط)
+ const m=$('m');m.innerHTML=`<div class="card"><p style="font-size:16px;line-height:1.8">مورد جديد: <b>${esc(off)}</b>، تضيفه لقائمة الموردين؟</p><div class="row"><button class="alt" id="onc_n">لا، في الطلب فقط</button><button id="onc_y">نعم، أضفه</button></div></div>`;m.style.display='flex';
+ $('onc_y').onclick=()=>{m.style.display='none';go2(1)};$('onc_n').onclick=()=>{m.style.display='none';go2(0)}}
+// الطلب الجديد: d = اليوم (الرياض) و st:'n' داخلياً فقط. التعديل يُبقي d و st القديمين كما هما
+function ordPut(E,off,L){const note=String(E.note||'').trim().slice(0,200);
+ let o=E.id?(S.ord||[]).find(z=>z.id==E.id):null;
+ if(o){Object.assign(o,{off,L,note});lg('edit','تعديل طلب · '+off)}
+ else{o={id:uid(),d:rToday(),off,st:'n',L,note,bt:Date.now()};S.ord.push(o);lg('add','طلب · '+off+' · '+L.length+' صنف')}
+ OD.ed=null;save();render();toast('تم حفظ الطلب ✓')}
+function ordDel(id){const o=(S.ord||[]).find(z=>z.id==id);if(!o||!ordCan())return;ask('حذف طلب «'+esc(o.off)+'»؟',()=>{o.x=1;lg('cancel','حذف طلب · '+o.off);if(OD.ed&&OD.ed.id==id)OD.ed=null;save();render();toast('تم حذف الطلب')})}
+// «تحويل إلى فاتورة استلام»: العدد = المتوفر a إذا كُتب وإلا المطلوب q؛ a=0 لا يُضاف (مع تنبيه). السعر «لم يصل» لكل الأسطر.
+// يعبّئ مسودة فاتورة الاستلام فقط ولا يحفظ شيئاً ولا يغيّر الطلب: لا يدخل رصيد المورد إلا عند «حفظ الفاتورة»
+function ordRcv(id){const o=(S.ord||[]).find(z=>z.id==id&&!z.x);if(!o||!ordCan())return;
+ const L=[],W=[];(o.L||[]).forEach(l=>{const q=ordHasA(l)?ordQ(l.a):ordQ(l.q);
+  if(!(q>0)){W.push(`<b>${esc(l.item)}</b>: المتوفر 0 — لم يُضف`);return}
+  L.push({item:l.item,off:o.off,q:rd(q),b:0,pp:1})});
+ if(!L.length)return mBox(`<b>لا يوجد صنف متوفر في طلب «${esc(o.off)}»</b><div class="warn" id="oi_w" style="line-height:1.9;margin-top:8px">${W.join('<br>')}</div><button style="width:100%;margin-top:10px" onclick="$('m').style.display='none'">حسناً</button>`);
+ const run=()=>{const td=iso(new Date());S.sd={d:td,t:td,tm:'',off:o.off,lines:L};LS=null;save();go('sti');
+  mBox(`<b>عُبّئت فاتورة استلام من طلب «${esc(o.off)}»</b><p class="mut" style="line-height:1.8;margin:6px 0">السعر «لم يصل» لكل الأصناف. راجعها ثم اضغط «حفظ الفاتورة». لا شيء يدخل رصيد المورد حتى تحفظ.</p>${W.length?`<div class="warn" id="oi_w" style="line-height:1.9">${W.join('<br>')}</div>`:''}<button style="width:100%;margin-top:10px" onclick="$('m').style.display='none'">حسناً</button>`)};
+ if(S.sd.lines.length)ask('عندك فاتورة استلام قيد الإعداد. استبدالها بأصناف هذا الطلب؟',run);else run()}
+// «إرسال للمورد»: نص الطلب (المطلوب فقط) عبر المشاركة (واتساب) أو النسخ. لا يغيّر شيئاً، فهو متاح لكل الأدوار
+function ordTxt(o){const L=['طلب'+(S.me.name?' من '+S.me.name:''),'إلى المورد: '+o.off,'التاريخ: '+(o.d||rToday()),'--------'];
+ (o.L||[]).forEach((l,i)=>L.push((i+1)+') '+l.item+': '+f(ordQ(l.q))));
+ if(o.note)L.push('--------','ملاحظة: '+o.note);if(S.me.ph)L.push('للتواصل: '+S.me.ph);return L.join('\n')}
+function ordSend(id){const o=ordLive().find(z=>z.id==id);if(o)shareTxt(ordTxt(o))}
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key!='Enter'||!t.matches('#app input,#app select')||t.type=='file'||t.type=='search')return;e.preventDefault();
  if(tab=='sti'&&t.id=='item'&&$('sg').style.display=='block'&&SGL.length){sgPick(0);return}
  if(t.id=='obn'&&$('sg').style.display=='block'&&SGL.length){sxPick(0);return}if(tab=='sti'&&t.id=='off'){if($('sg').style.display=='block'&&SGL.length&&SXI=='off'){sxPick(0);return}return addLineS()}

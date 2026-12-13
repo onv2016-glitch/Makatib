@@ -2,13 +2,14 @@
 import json, re
 from lib import *
 
-SCREENS = ['home', 'sti', 'sdy', 'vs', 'off', 'ob', 'log', 'fnd', 'set', 'sct', 'sme', 'sbk']
+SCREENS = ['home', 'ord', 'ordt', 'sti', 'sdy', 'vs', 'off', 'ob', 'log', 'fnd', 'set', 'sct', 'sme', 'sbk']
 
 def seed(pg):
     pg.evaluate('''()=>{const P=['مورد بإسم طويل جداً جداً للتجربة على الشاشات الصغيرة','مورد 2'];
       P.forEach(p=>S.offs.push(p));S.sd.d=iso(new Date());
       S.sd.lines=[{item:'طماط كبير جداً بإسم طويل',off:P[0],q:12345.75,b:98765.25},{item:'خيار',off:P[1],q:3,b:0,pp:1},{item:'كوسه',off:P[1],q:0,b:4,pq:1}];saveStock2();
       S.vch.push({id:uid(),k:'s',no:S.n.s++,d:iso(new Date()),w:P[0],a:123456.5,m:'bank',ref:'123',note:'',by:'',ph:'',r:0});
+      S.ord.push({id:1,d:rToday(),off:P[0],st:'n',L:[{item:'طماط كبير جداً بإسم طويل جداً للتجربة',q:12345.75,a:9999.5},{item:'خيار',q:3}],note:'ملاحظة طويلة جداً جداً للتجربة على الشاشات الصغيرة',bt:1,x:0});
       S.sd.lines=[{item:'طماط',off:P[0],q:5,b:7},{item:'بصل أحمر بإسم طويل',off:P[1],q:1500,b:12345.5,pp:0}];save()}''')
 
 def main(br):
