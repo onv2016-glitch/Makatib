@@ -45,9 +45,10 @@ class T:
         print(f'RESULT {self.n - len(self.fail)} / {self.n} {self.fail}')
         sys.exit(1 if self.fail else 0)
 
-def page(br, w=390, h=800, errs=None):
-    """صفحة جديدة بتخزين نظيف (سياق مستقل)"""
+def page(br, w=390, h=800, errs=None, sb=''):
+    """صفحة جديدة بتخزين نظيف (سياق مستقل). sb = رابط Supabase (فارغ = الوضع المحلي بلا حساب، حتى بعد وضع رابط المشروع الحقيقي)"""
     ctx = br.new_context(viewport={'width': w, 'height': h}, service_workers='block')
+    ctx.add_init_script(f"window.__SBURL={json.dumps(sb)};window.__SBKEY={json.dumps('sb_publishable_test' if sb else '')}")
     pg = ctx.new_page()
     pg.route('**/cdnjs.cloudflare.com/**', lambda r: r.abort())
     if errs is not None:

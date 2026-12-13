@@ -2,7 +2,7 @@
 import json, re
 from lib import *
 
-SCREENS = ['home', 'ord', 'ordt', 'sti', 'sdy', 'vs', 'off', 'ob', 'log', 'fnd', 'set', 'sct', 'sme', 'sbk']
+SCREENS = ['home', 'ord', 'ordt', 'sti', 'sdy', 'vs', 'off', 'ob', 'log', 'fnd', 'cfg', 'set', 'sct', 'sme', 'sbk']
 
 def seed(pg):
     pg.evaluate('''()=>{const P=['مورد بإسم طويل جداً جداً للتجربة على الشاشات الصغيرة','مورد 2'];

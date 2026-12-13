@@ -16,6 +16,10 @@ run pdf     python3 pdf.py
 run xss     python3 xss.py
 run fuzz    python3 fuzz.py 150 7
 run fuzz2   python3 fuzz.py 120 2026
+# الخادم: قاعدة البيانات (Postgres محلي) ثم الحساب والمزامنة عبر محاكي Supabase ودالة الخادم mk-admin
+run sql     bash sql/run_db.sh
+if bash sb_up.sh >/tmp/mk_sbup.log 2>&1; then run sync python3 sync.py; else say "[sync] تعذر تشغيل الخادم الوهمي: $(tail -2 /tmp/mk_sbup.log)"; FAIL=1; fi
+bash sb_up.sh stop
 pkill -f "http.server $MK_PORT" 2>/dev/null
 [ $FAIL = 0 ] && say "✅ كل الاختبارات نجحت" || say "❌ فيه اختبار فشل — راجع /tmp/mk_test_*.log"
 exit $FAIL

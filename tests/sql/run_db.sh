@@ -11,4 +11,5 @@ $PS -d $DB -At -f tests/sql/tests_v29.sql >/dev/null 2>/tmp/mk_sqltest.err || { 
 $PS -d $DB -At -F ' | ' -c "select '✗ ' || name, info from t.res where not ok order by n"
 read -r OK BAD < <($PS -d $DB -At -F ' ' -c "select count(*) filter (where ok), count(*) filter (where not ok) from t.res")
 echo "قاعدة البيانات: $OK ناجح، $BAD فاشل"
+echo "RESULT $OK / $((OK+BAD))"
 [ "$BAD" = "0" ] && [ "$OK" -gt 0 ]
