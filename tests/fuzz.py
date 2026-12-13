@@ -28,13 +28,13 @@ def main(br):
             P = [b for b in s['stock'] if not b.get('x') and (b.get('pp') or b.get('pq'))]
             if not P: continue
             b = r.choice(P); R = [x for x in s['stock'] if x['pi'] == b['pi'] and not x.get('x')]; k = R.index(b)
-            pg.evaluate('pi=>ivEdit("stp",pi,"")', b['pi'])
+            pg.evaluate('pi=>ivEdit(pi)', b['pi'])
             if b.get('pq') and not b['q']: pg.fill(f'#ive_q{k}', str(amt(r)))
             elif b.get('pq') and pg.locator(f'#ive_pq{k}').count(): pg.check(f'#ive_pq{k}')
             pg.fill(f'#ive_b{k}', str(amt(r))); pg.evaluate('ivSave()'); okm(pg, False); ops[op] += 1
         elif op == 'pay':
             n = r.choice(OFFS); full = r.random() < .2
-            if full and pg.evaluate('n=>acc("off",n,"0","9").rem', n) <= .005: continue
+            if full and pg.evaluate('n=>acc(n,"0","9").rem', n) <= .005: continue
             pg.evaluate('n=>{vp=n;go("vs")}', n); pg.fill('#vd', day(r))
             if not full: pg.fill('#va', str(amt(r)))
             pg.evaluate('f=>vIssue(f)', 1 if full else 0); okm(pg); ops[op] += 1
@@ -49,7 +49,7 @@ def main(br):
         elif op == 'ob':
             n = r.choice(OFFS)
             if any(o['n'] == n and not o.get('x') for o in s.get('ob', [])): continue
-            pg.evaluate('()=>{OBT="off";go("ob")}'); pg.fill('#obn', n); pg.select_option('#obdir', r.choice(['p', 'n'])); pg.fill('#oba', str(amt(r))); pg.fill('#obd', day(r))
+            pg.evaluate('()=>{go("ob")}'); pg.fill('#obn', n); pg.select_option('#obdir', r.choice(['p', 'n'])); pg.fill('#oba', str(amt(r))); pg.fill('#obd', day(r))
             pg.evaluate('obAdd()'); okm(pg, False); ops[op] += 1
         elif op == 'obx':
             O = [o for o in s.get('ob', []) if not o.get('x')]
@@ -61,18 +61,18 @@ def main(br):
                 if not b.get('x'): P.setdefault(b['pi'], []).append(b)
             P = {k: v for k, v in P.items() if len(v) > 1}
             if not P: continue
-            pi = r.choice(list(P)); pg.evaluate('pi=>ivEdit("stp",pi,"")', pi); pg.check(f'#ive_x{r.randrange(len(P[pi]))}'); pg.evaluate('ivSave()'); okm(pg, False); ops[op] += 1
+            pi = r.choice(list(P)); pg.evaluate('pi=>ivEdit(pi)', pi); pg.check(f'#ive_x{r.randrange(len(P[pi]))}'); pg.evaluate('ivSave()'); okm(pg, False); ops[op] += 1
         elif op == 'ren':
             k = r.randrange(len(OFFS)); new = OFFS[k] + ' م'
-            pg.evaluate('k=>{go("sct");renName("off",S.offs.indexOf(k))}', OFFS[k])
+            pg.evaluate('k=>{go("sct");renName(S.offs.indexOf(k))}', OFFS[k])
             if not pg.locator('#rn').count(): continue
-            pg.fill('#rn', new); pg.evaluate('k=>doRen("off",S.offs.indexOf(k))', OFFS[k]); okm(pg, False); OFFS[k] = new; ops[op] += 1
+            pg.fill('#rn', new); pg.evaluate('k=>doRen(S.offs.indexOf(k))', OFFS[k]); okm(pg, False); OFFS[k] = new; ops[op] += 1
         if i % 15 == 14 or i == N - 1:
             s = S(pg); tot = 0
             for n in suppliers(s):
                 o = oracle(s, n); tot += o['rem']
-                t.eq(f'[{i}] رصيد {n}', pg.evaluate('n=>acc("off",n,"0","9").rem', n), o['rem'], .011)
-                a, z = sorted([day(r), day(r)]); x = pg.evaluate('([n,a,z])=>{const c=acc("off",n,a,z);return{open:c.open,bill:c.bill,paid:c.paid}}', [n, a, z]); y = oracle(s, n, a, z)
+                t.eq(f'[{i}] رصيد {n}', pg.evaluate('n=>acc(n,"0","9").rem', n), o['rem'], .011)
+                a, z = sorted([day(r), day(r)]); x = pg.evaluate('([n,a,z])=>{const c=acc(n,a,z);return{open:c.open,bill:c.bill,paid:c.paid}}', [n, a, z]); y = oracle(s, n, a, z)
                 t.ok(f'[{i}] كشف فترة {n} {a}..{z}', all(abs(x[k] - y[k]) < .011 for k in x), (x, y))
             hm = pg.evaluate('()=>{go("home");return document.querySelector("#app .big").textContent}')
             t.ok(f'[{i}] إجمالي الرئيسية', f'{round(tot, 2):,}'.rstrip('0').rstrip('.') in hm.replace(' ', ' ') or abs(tot) < .005, (tot, hm))

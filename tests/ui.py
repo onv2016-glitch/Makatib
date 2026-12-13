@@ -44,7 +44,7 @@ def main(br):
     t.ok('اسم manifest', man['name'] == 'حسبة الموردين' and man['short_name'] == 'حسبة الموردين', man['name'])
     t.ok('لا «المكاتب/مكتب» في النصوص', not re.search('مكاتب|مكتب|دلال', html + json.dumps(man, ensure_ascii=False)))
     t.ok('عنوان الرئيسية', 'حسبة الموردين' in pg.evaluate('()=>{go("home");return $("hd").innerText}'))
-    go(pg, 'vs'); t.ok('عنوان شاشة السند «سند صرف للمورد»', 'سند صرف' in pg.inner_text('#app h1') and 'القبض' not in pg.inner_text('#app'), pg.inner_text('#app h1'))
+    go(pg, 'vs'); t.ok('عنوان شاشة السند «سند دفع للمورد»', 'سند دفع للمورد' in pg.inner_text('#app h1') and 'القبض' not in pg.inner_text('#app'), pg.inner_text('#app h1'))
     t.done()
 
 run(main)

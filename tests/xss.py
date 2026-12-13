@@ -23,7 +23,7 @@ def main(br):
         pg.evaluate('i=>{go("off");sel=S.offs[S.offs.length-5+i];render()}', n); chk('كشف ' + str(n))
     pg.evaluate('d=>{go("sdy");DYD=d;render()}', d); chk('اليوم')
     pg.evaluate('()=>{DYD="";go("sti")}')
-    pg.evaluate('()=>ivEdit("stp",S.stock[0].pi,"")'); chk('تعديل فاتورة'); pg.evaluate('$("m").style.display="none"')
+    pg.evaluate('()=>ivEdit(S.stock[0].pi)'); chk('تعديل فاتورة'); pg.evaluate('$("m").style.display="none"')
     pg.evaluate('()=>editS(0)'); chk('تعديل سطر'); pg.evaluate('$("m").style.display="none"')
     pg.evaluate('()=>vEdit(S.vch[0].id)'); chk('تعديل سند'); pg.evaluate('$("m").style.display="none"')
     pg.evaluate('()=>obEdit(S.ob[0].id)'); chk('تعديل افتتاحي'); pg.evaluate('$("m").style.display="none"')

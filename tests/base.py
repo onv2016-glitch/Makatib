@@ -33,43 +33,43 @@ def main(br):
     pis = sorted({b['pi'] for b in s['stock']}); t.eq('فاتورتان (لكل مورد رقم)', len(pis), 2)
     t.ok('المسودة فرغت', not s['sd']['lines'])
     t.ok('ترقيم الفواتير م-1 وم-2', pis == [1, 2], pis)
-    t.eq('رصيد مورد أ', pg.evaluate('acc("off","مورد أ","0","9").rem'), 250)
-    t.eq('رصيد مورد ب', pg.evaluate('acc("off","مورد ب","0","9").rem'), 50)
+    t.eq('رصيد مورد أ', pg.evaluate('acc("مورد أ","0","9").rem'), 250)
+    t.eq('رصيد مورد ب', pg.evaluate('acc("مورد ب","0","9").rem'), 50)
     go(pg, 'home'); t.ok('تنبيه البيانات الناقصة في الرئيسية', 'بيانات ناقصة' in pg.inner_text('#app'))
     t.ok('إجمالي الرئيسية 300', '300' in pg.inner_text('#app .card >> nth=1') or '300' in pg.inner_text('#app'))
 
     # 2) إكمال السعر الناقص من تعديل الفاتورة
     pa = [b for b in s['stock'] if b.get('pp')][0]
-    pg.evaluate('pi=>ivEdit("stp",pi,"")', pa['pi']); pg.wait_for_timeout(80)
+    pg.evaluate('pi=>ivEdit(pi)', pa['pi']); pg.wait_for_timeout(80)
     idx = [b['id'] for b in s['stock'] if b['pi'] == pa['pi'] and not b.get('x')].index(pa['id'])
     pg.fill(f'#ive_b{idx}', '8'); pg.evaluate('ivSave()'); pg.wait_for_timeout(80); okm(pg)
     okm(pg, False)
     s = S(pg); b2 = [b for b in s['stock'] if b['id'] == pa['id']][0]
     t.ok('السعر اكتمل', not b2.get('pp') and b2['b'] == 8, b2)
-    t.eq('رصيد مورد أ بعد الإكمال', pg.evaluate('acc("off","مورد أ","0","9").rem'), 274)
+    t.eq('رصيد مورد أ بعد الإكمال', pg.evaluate('acc("مورد أ","0","9").rem'), 274)
     go(pg, 'home'); t.ok('اختفى تنبيه البيانات الناقصة', 'بيانات ناقصة' not in pg.inner_text('#app'))
 
     # 3) سند صرف جزئي ثم «المتبقي كله»
     pay(pg, 'مورد أ', 100); s = S(pg)
     t.eq('سند واحد', len(s['vch']), 1); t.ok('نوع صرف', s['vch'][0]['k'] == 's')
-    t.eq('رصيد أ بعد السند', pg.evaluate('acc("off","مورد أ","0","9").rem'), 174)
+    t.eq('رصيد أ بعد السند', pg.evaluate('acc("مورد أ","0","9").rem'), 174)
     t.ok('رقم السند ص-001', pg.evaluate('vno(S.vch[0])') == 'ص-001')
     pay(pg, 'مورد ب', full=True)
-    t.eq('رصيد ب صفر بعد المتبقي كله', pg.evaluate('acc("off","مورد ب","0","9").rem'), 0)
+    t.eq('رصيد ب صفر بعد المتبقي كله', pg.evaluate('acc("مورد ب","0","9").rem'), 0)
 
     # 4) إلغاء السند يرجع الرصيد
     vid = S(pg)['vch'][0]['id']; pg.evaluate('id=>vCancel(id)', vid); okm(pg)
-    t.eq('إلغاء السند يرجع رصيد أ', pg.evaluate('acc("off","مورد أ","0","9").rem'), 274)
+    t.eq('إلغاء السند يرجع رصيد أ', pg.evaluate('acc("مورد أ","0","9").rem'), 274)
 
     # 5) رصيد افتتاحي
     go(pg, 'ob'); pg.fill('#obn', 'مورد ج'); pg.fill('#oba', '500'); pg.fill('#obd', '2026-01-01'); pg.evaluate('obAdd()'); pg.wait_for_timeout(80); okm(pg)
     okm(pg, False)
-    t.eq('رصيد افتتاحي لمورد ج', pg.evaluate('acc("off","مورد ج","0","9").rem'), 500)
+    t.eq('رصيد افتتاحي لمورد ج', pg.evaluate('acc("مورد ج","0","9").rem'), 500)
 
     # 6) الأصل المستقل يطابق acc لكل مورد + إجمالي الرئيسية
     s = S(pg); tot = 0
     for n in suppliers(s):
-        o = oracle(s, n); tot += o['rem']; t.eq('الأصل = acc: ' + n, pg.evaluate('n=>acc("off",n,"0","9").rem', n), o['rem'])
+        o = oracle(s, n); tot += o['rem']; t.eq('الأصل = acc: ' + n, pg.evaluate('n=>acc(n,"0","9").rem', n), o['rem'])
     go(pg, 'home'); t.ok('إجمالي الرئيسية = مجموع الأرصدة', f'{tot:,.0f}' in pg.inner_text('#app'), (tot, pg.inner_text('#app')[:200]))
 
     # 7) كشف الحساب
@@ -90,10 +90,10 @@ def main(br):
 
     # 10) تعديل الكمية في الفاتورة وإلغاء صنف
     s = S(pg); L = [b for b in s['stock'] if b['pi'] == 1 and not b.get('x')]
-    pg.evaluate('ivEdit("stp",1,"")'); pg.wait_for_timeout(60)
+    pg.evaluate('ivEdit(1)'); pg.wait_for_timeout(60)
     pg.fill('#ive_q0', '12'); pg.check('#ive_x1'); pg.evaluate('ivSave()'); pg.wait_for_timeout(80); okm(pg)
     okm(pg, False)
-    s = S(pg); t.eq('بعد تعديل العدد وحذف صنف', pg.evaluate('acc("off","مورد أ","0","9").rem'), oracle(s, 'مورد أ')['rem'])
+    s = S(pg); t.eq('بعد تعديل العدد وحذف صنف', pg.evaluate('acc("مورد أ","0","9").rem'), oracle(s, 'مورد أ')['rem'])
     t.ok('الصنف المحذوف ملغى لا ممسوح', any(b['id'] == L[1]['id'] and b.get('x') for b in s['stock']))
 
     # 11) إعادة فتح التطبيق تحفظ البيانات + النسخة الاحتياطية
@@ -104,7 +104,7 @@ def main(br):
     pg.evaluate('()=>{wipe()}'); okm(pg)
     t.eq('المسح يفرغ الفواتير', len(S(pg)['stock']), 0)
     go(pg, 'sbk'); pg.evaluate('t=>{$("bk").value=t;bkRestore()}', bk); okm(pg)
-    s2 = S(pg); t.ok('الاستعادة ترجع الأرصدة', all(abs(pg.evaluate('n=>acc("off",n,"0","9").rem', n) - v) < .005 for n, v in before.items()), before)
+    s2 = S(pg); t.ok('الاستعادة ترجع الأرصدة', all(abs(pg.evaluate('n=>acc(n,"0","9").rem', n) - v) < .005 for n, v in before.items()), before)
 
     # 12) السجل
     go(pg, 'log'); t.ok('السجل فيه عمليات', pg.evaluate('LOGS.length') >= 6)
