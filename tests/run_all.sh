@@ -12,6 +12,7 @@ run static  python3 static.py
 run base    python3 base.py
 run ui      python3 ui.py
 run orders  python3 orders.py
+run pdf     python3 pdf.py
 run xss     python3 xss.py
 run fuzz    python3 fuzz.py 150 7
 run fuzz2   python3 fuzz.py 120 2026
