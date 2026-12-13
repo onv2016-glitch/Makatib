@@ -15,9 +15,9 @@ def main(br):
     t = T('fuzz'); r = random.Random(SEED); errs = []
     pg = page(br, errs=errs)
     pg.evaluate('L=>{L.forEach(n=>{if(!S.offs.includes(n))S.offs.push(n)});save()}', OFFS)
-    ops = {'inv': 0, 'done': 0, 'pay': 0, 'vx': 0, 've': 0, 'ob': 0, 'obx': 0, 'lx': 0, 'ren': 0}
+    ops = {'inv': 0, 'done': 0, 'pay': 0, 'vx': 0, 've': 0, 'ob': 0, 'obx': 0, 'lx': 0, 'ren': 0, 'ord': 0, 'oa': 0, 'orc': 0}
     for i in range(N):
-        s = S(pg); op = r.choices(list(ops), [30, 10, 20, 5, 5, 6, 3, 6, 2])[0]
+        s = S(pg); op = r.choices(list(ops), [30, 10, 20, 5, 5, 6, 3, 6, 2, 8, 8, 5])[0]
         if op == 'inv':
             L = []
             for _ in range(r.randint(1, 4)):
@@ -62,6 +62,21 @@ def main(br):
             P = {k: v for k, v in P.items() if len(v) > 1}
             if not P: continue
             pi = r.choice(list(P)); pg.evaluate('pi=>ivEdit(pi)', pi); pg.check(f'#ive_x{r.randrange(len(P[pi]))}'); pg.evaluate('ivSave()'); okm(pg, False); ops[op] += 1
+        elif op == 'ord':  # طلب جديد: لا يغيّر أي رصيد (تتحقق منه المقارنة بالأصل الذي لا يقرأ الطلبات)
+            L = [dict(item=r.choice(ITEMS), q=amt(r) or 1) for _ in range(r.randint(1, 4))]
+            pg.evaluate('([n,L])=>{S.ord.push({id:uid(),d:rToday(),off:n,st:"n",L,note:"",bt:Date.now()});save()}', [r.choice(OFFS), L]); ops[op] += 1
+        elif op == 'oa':  # كتابة «المتوفر» من الواجهة
+            O = [o for o in s.get('ord', []) if not o.get('x')]
+            if not O: continue
+            o = r.choice(O); k = r.randrange(len(o['L'])); pg.evaluate("go('ord')")
+            pg.fill(f"#oa_{o['id']}_{k}", str(r.choice([0, amt(r)]))); ops[op] += 1
+        elif op == 'orc':  # تحويل طلب إلى فاتورة استلام ثم حفظها (السعر «لم يصل» يُكمله 'done' لاحقاً)
+            O = [o for o in s.get('ord', []) if not o.get('x')]
+            if not O: continue
+            o = r.choice(O); pg.evaluate("()=>{S.sd.lines=[];go('ord')}"); pg.evaluate('id=>ordRcv(id)', o['id']); pg.wait_for_timeout(30)
+            pg.evaluate("d=>{$('m').style.display='none';if(S.sd.lines.length){S.sd.d=d;saveStock2()}}", day(r))
+            if r.random() < .5: pg.evaluate('id=>{const o=S.ord.find(z=>z.id==id);o.x=1;save()}', o['id'])
+            ops[op] += 1
         elif op == 'ren':
             k = r.randrange(len(OFFS)); new = OFFS[k] + ' م'
             pg.evaluate('k=>{go("sct");renName(S.offs.indexOf(k))}', OFFS[k])
