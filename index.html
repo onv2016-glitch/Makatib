@@ -90,7 +90,7 @@ nav button.on{color:var(--nvo);box-shadow:inset 0 -3px 0 var(--acc)}
 .oln{display:grid;grid-template-columns:1fr 92px;gap:2px 10px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--bd)}.oln:last-child{border-bottom:0}.olt>b{display:block}.olt small{font-size:12.5px}
 .oln .oa{margin:0;padding:8px 6px;text-align:center;min-height:40px}.oln input.oa.bad{border-color:var(--neg)}.oln .oa.ro{display:block;font-weight:700;padding:0}.oln .ost{grid-column:1/-1;font-size:12.5px;color:var(--mut)}.oln .ost:empty{display:none}
 .ordt{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}.ordt th.num{width:62px}.ordt td{white-space:normal;overflow-wrap:anywhere;word-break:break-word}.ordt small{white-space:normal;line-height:1.6}.ordb{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:6px;margin-top:8px}.ordb button{margin:0;padding:9px 4px;font-size:14px}.ofh,.ofl{display:grid;grid-template-columns:1fr 92px 40px;gap:6px;align-items:center}.ofh{font-size:12.5px;color:var(--mut);margin:12px 0 4px;padding:0 2px}.ofl{margin-bottom:6px}.ofl input{padding:11px 10px;min-width:0}.ofl input[id^=of_q]{text-align:center}.ost-sel{width:auto;flex:0 0 auto;padding:6px 8px;font-size:14px}.ordt th,.ordt td{padding:8px 6px;border-bottom:1px solid var(--bd);text-align:right;vertical-align:top}.ordt th{color:var(--mut);font-weight:600;font-size:12.5px}.ordt td:nth-child(2) b{font-size:16px}
-.ords{width:100%;margin:6px 0 0}
+.ords{margin:6px 0 0}.ords button{margin:0}
 /* جداول بشكل Excel (منقولة من Tajer v72) */
 .xt-w{overflow:auto;max-height:62vh;border:1px solid var(--bd);border-radius:10px;margin:8px 0;-webkit-overflow-scrolling:touch;background:var(--card)}
 .xt{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
@@ -168,7 +168,7 @@ const SC=[
  {id:'set',t:'الإعدادات',ic:'set',c:'k',subs:[['sct','الموردين'],['sme','بياناتي والمظهر'],['sbk','النسخ الاحتياطي']]}
 ];
 const SEC_OF={ord:'ord',ordt:'ord',sti:'stk',sdy:'stk',off:'acc',vs:'vch',ob:'ob',log:'log',set:'set',sct:'set',sme:'set',sbk:'set'};
-let LSUB={},PV=[];const VER='2026-12-13 · 27';
+let LSUB={},PV=[];const VER='2026-12-13 · 28';
 let NVS=[],PBK=0,LEAVING=0;
 function go(t,nopush){const t0=tab,sm=t0!=t&&SEC_OF[t0]&&SEC_OF[t0]==SEC_OF[t];if(t!=tab&&!nopush&&!PBK&&!sm){NVS.push(tab);if(NVS.length>30)NVS.shift()}if(t!=tab){po=0;QS='';vp='';DYD=''}tab=t;sel=null;if(t!='sti')LS=null;const c=SEC_OF[t];if(c)LSUB[c]=t;render();try{if(!nopush){if(sm)history.replaceState({t},'');else history.pushState({t},'')}window.scrollTo(0,0)}catch(e){}}
 try{window.addEventListener('popstate',e=>{const t=e.state&&e.state.t||'home';if(LEAVING){LEAVING=0;go(t,1);return}if(t!=tab&&dirtyForm()){try{history.pushState({t:tab},'')}catch(x){}leaveAsk(()=>{LEAVING=1;history.back()});return}go(t,1)});history.replaceState({t:'home'},'')}catch(e){}
@@ -431,7 +431,7 @@ function stDet(c){const G=[];c.LX.forEach(r=>{let g=G.find(x=>x.pi==r.pi);if(!g)
  return xTbl('st_det',G.flatMap(g=>{const on=g.L.filter(r=>!r.x);return[{g:`<b onclick="pdfStInv(${g.pi})" style="text-decoration:underline;cursor:pointer">م-${g.pi}</b> · ${g.d.slice(2)}${on.length?` <button class="x" style="color:var(--tx);padding:0 4px" onclick="ivEdit(${g.pi})" aria-label="تعديل الفاتورة">✎</button>`:' · ملغاة'}`,gt:f(rd(on.reduce((a,r)=>a+r.q*r.b,0)))}].concat(g.L.map(r=>{const v={item:esc(r.item),q:r.pq&&!r.q?'<span class="neg">لم يصل</span>':f(r.q),p:r.pp?'<span class="neg">لم يصل</span>':f(r.b),t:r.pp||(r.pq&&!r.q)?'—':f(rd(r.q*r.b))};if(r.x){v.sub='ملغى';v.t='<s>'+v.t+'</s>'}return v}))}),[A.length+' صنف',f(rd(A.reduce((a,r)=>a+(+r.q||0),0))),f(rd(A.reduce((a,r)=>a+r.q*r.b,0)))])}
 function vSt(){const rt=m=>m>0.005?M(m):m<-0.005?'زيادة '+M(-m):'مسدد ✓',rc=m=>m>0.005?'neg':m<-0.005?'pos':'',[a,z]=RNG();
  if(sel===null){const N=offNames().map(n=>[n,acc(n,'0','9')]).sort((x,y)=>y[1].rem-x[1].rem);PL=N.map(x=>x[0]);
-  return`<h1>كشف حساب الموردين</h1><div class="card" style="text-align:center"><small class="mut">إجمالي المتبقي عليك للموردين</small><div class="big neg">${M(N.reduce((s,x)=>s+x[1].rem,0))}</div></div>`+(N.length?`<input id="qs" type="search" placeholder="🔍 بحث بالاسم" value="${esc(QS)}" oninput="QS=this.value;flt()" style="margin-bottom:12px"><div class="card">${N.map(([n,x])=>`<div class="li pr" data-n="${esc(n)}" onclick="sel=this.dataset.n;render()" style="cursor:pointer"><b>${esc(n)}</b><b class="${rc(x.rem)}">${rt(x.rem)} ‹</b></div>`).join('')}</div><div id="nores" class="card mut" style="display:none;text-align:center">ما فيه نتائج مطابقة.</div><button class="alt" onclick="xlAll()">📊 تصدير الأرصدة إلى Excel</button>`:'<div class="card">ما فيه بيانات بعد.</div>')}
+  return`<h1>كشف حساب الموردين</h1><div class="card" style="text-align:center"><small class="mut">إجمالي المتبقي عليك للموردين</small><div class="big neg">${M(N.reduce((s,x)=>s+x[1].rem,0))}</div></div>`+(N.length?`<input id="qs" type="search" placeholder="🔍 بحث بالاسم" value="${esc(QS)}" oninput="QS=this.value;flt()" style="margin-bottom:12px"><div class="card">${N.map(([n,x])=>`<div class="li pr" data-n="${esc(n)}" onclick="sel=this.dataset.n;render()" style="cursor:pointer"><b>${esc(n)}</b><b class="${rc(x.rem)}">${rt(x.rem)} ‹</b></div>`).join('')}</div><div id="nores" class="card mut" style="display:none;text-align:center">ما فيه نتائج مطابقة.</div><button class="alt" id="st_all" onclick="stAllAsk()">📄 كشف PDF لجميع الموردين</button><button class="alt" onclick="xlAll()">📊 تصدير الأرصدة إلى Excel</button>`:'<div class="card">ما فيه بيانات بعد.</div>')}
  const c=acc(sel,a,z),st=x=>x?'text-decoration:line-through;opacity:.5':'',O=S.ob.filter(o=>o.t=='off'&&o.n==sel);
  return`<div class="top"><h1>${esc(sel)}</h1><button class="sm alt" onclick="sel=null;render()">رجوع</button></div>${pbar()}
  <div class="card"><div class="li"><span>الرصيد السابق</span><b>${M(c.open)}</b></div><div class="li"><span>فواتير الفترة</span><b>${M(c.bill)}</b></div><div class="li"><span>المدفوع</span><b>${M(c.paid)}</b></div><div class="li"><b>المتبقي</b><b class="big ${c.rem>0.005?'neg':'pos'}">${c.rem<-0.005?'زيادة '+M(-c.rem):M(c.rem)}</b></div>
@@ -539,7 +539,7 @@ function mkDoc(title,no,d,body,me,X){X=X||{};const m=me||S.me,nm=m.name||'',ad=m
 async function buildPdf(html){PV=[];toast('جاري تجهيز PDF...');
  try{if(!window.html2canvas)await ld(LIBS[0]);if(!window.jspdf)await ld(LIBS[1])}catch(e){return toast('يحتاج نت لتجهيز PDF أول مرة (مرة واحدة فقط)')}
  const h=document.createElement('div');h.style.cssText='position:fixed;left:-9999px;top:0;width:595px;background:#fff;color:#111;direction:rtl;font-family:Cairo,Tahoma,sans-serif';h.innerHTML=html;document.body.appendChild(h);
- try{const hb=h.getBoundingClientRect().top,B=[...h.querySelectorAll('tr')].map(r=>Math.round((r.getBoundingClientRect().bottom-hb)*2)),c=await html2canvas(h,{scale:2,backgroundColor:'#fff'}),pdf=new window.jspdf.jsPDF('p','pt','a4'),W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight(),ph=Math.floor(c.width*H/W),RS=64,CU=[];
+ try{const hb=h.getBoundingClientRect().top,B=[...h.querySelectorAll('tr:not([data-kn])')].map(r=>Math.round((r.getBoundingClientRect().bottom-hb)*2)),c=await html2canvas(h,{scale:2,backgroundColor:'#fff'}),pdf=new window.jspdf.jsPDF('p','pt','a4'),W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight(),ph=Math.floor(c.width*H/W),RS=64,CU=[];
   if(c.height<=ph-RS)CU.push([0,c.height]);else for(let y=0;y<c.height;){let e=Math.min(y+ph-RS,c.height);if(e<c.height){const k=B.filter(b=>b>y+(ph-RS)*.5&&b<=e);if(k.length)e=Math.max(...k)}CU.push([y,e]);y=e}
   CU.forEach(([y,e],i)=>{const p=document.createElement('canvas');p.width=c.width;p.height=ph;const x=p.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,p.width,p.height);x.drawImage(c,0,y,c.width,e-y,0,0,c.width,e-y);x.fillStyle='#444';x.font='24px Cairo,Tahoma,sans-serif';x.textAlign='center';x.fillText('صفحة '+(i+1)+' / '+CU.length,c.width/2,ph-22);if(i)pdf.addPage();const u=p.toDataURL('image/jpeg',.92);PV.push(u);pdf.addImage(u,'JPEG',0,0,W,H)});
   var out=pdf.output('blob')}catch(e){toast('تعذر إنشاء PDF');return null}finally{h.remove()}
@@ -557,6 +557,40 @@ function pdfStD(){const[a,z]=RNG(),c=acc(sel,a,z),rows=c.LX.filter(r=>!r.x).map(
  makePdf(mkDoc('كشف حساب','',iso(new Date()),tbl(['التاريخ','رقم','الصنف','العدد','السعر '+SARH,'المبلغ '+SARH],rows),null,{party:[['المورد',esc(sel)]],meta:[['الفترة',a+' إلى '+z]],tot:[['الرصيد السابق',f(c.open)],['فواتير الفترة',f(c.bill)],['المدفوع',f(c.paid)],['المتبقي',M(c.rem),1]]}),'statement-'+sel)}
 function pdfSt(){if(STM!='all')return pdfStD();const[a,z]=RNG(),L=ledger(sel,a,z),c=L.c,rows=[['','','رصيد سابق','','',f(L.open)],...L.rows.map(r=>[r.d,esc(r.no),r.det,r.dr?f(r.dr):'',r.cr?f(r.cr):'',f(r.bal)])];
  makePdf(mkDoc('كشف حساب','',iso(new Date()),tbl(['التاريخ','المستند','البيان','فواتير '+SARH,'مدفوع '+SARH,'الرصيد '+SARH],rows),null,{party:[['المورد',esc(sel)]],meta:[['الفترة',a+' إلى '+z]],tot:[['الرصيد السابق',f(c.open)],['فواتير الفترة',f(c.bill)],['المدفوع',f(c.paid)],['المتبقي',M(c.rem),1]]}),'statement-'+sel)}
+/* ===== كشف PDF لجميع الموردين — منقول من Tajer v73 (stAll*) ومكيّف للموردين فقط (للقراءة فقط) =====
+   الأرقام من ledger() المبنية على acc() نفسها التي يستخدمها الكشف الفردي — لا حساب جديد.
+   مجمّع: سطر لكل مورد (الرصيد قبل الفترة | مدين | دائن | الرصيد الختامي) + صف إجمالي.
+   تفصيلي: قسم لكل مورد (عنوان، رصيد سابق، حركاته بالرصيد التراكمي، الرصيد الختامي).
+   الموردون الصفريون بلا حركات في الفترة يُحذفون. عنوان المورد ورصيده السابق data-kn: لا يُقطع بعدهما (buildPdf). */
+let STA={p:'all',k:'sum',a:'',z:''};
+function stAllRng(){const td=rToday(),m0=td.slice(0,8)+'01';
+ if(STA.p=='all')return['0','9'];if(STA.p=='m')return[m0,td];
+ if(STA.p=='pm'){const d=new Date(+td.slice(0,4),+td.slice(5,7)-2,1),e=new Date(+td.slice(0,4),+td.slice(5,7)-1,0);return[iso(d),iso(e)]}
+ let a=STA.a||m0,z=STA.z||td;if(a>z)[a,z]=[z,a];return[a,z]}
+// المورد: مدين بالمدفوع ودائن بالفواتير (كما في Tajer للمورد)
+const stAllCols=()=>['مدين (مدفوع)','دائن (فواتير)'];
+function stAllData(a,z){const P=[];
+ offNames().sort((x,y)=>String(x).localeCompare(String(y),'ar')).forEach(n=>{const L=ledger(n,a,z);
+  if(!L.rows.length&&Math.abs(L.open)<0.005&&Math.abs(L.rem)<0.005)return;
+  P.push({n,open:L.open,dr:L.cr,cr:L.dr,inv:L.dr,pay:L.cr,rem:L.rem,rows:L.rows})});
+ const T={open:0,dr:0,cr:0,rem:0};P.forEach(x=>{T.open+=x.open;T.dr+=x.dr;T.cr+=x.cr;T.rem+=x.rem});Object.keys(T).forEach(k=>T[k]=rd(T[k]));return{P,T}}
+const TD='border:1px solid #bbb;padding:7px 5px',TH='border:1px solid #1f7a3f;background:#1f7a3f;color:#fff;padding:8px 5px;text-align:right;font-size:13px';
+function stAllHtml(a,z,k){const{P,T}=stAllData(a,z),C=stAllCols(),per=a=='0'?'الكل':a+' إلى '+z;
+ let body;
+ if(k=='sum')body=`<table style="width:100%;border-collapse:collapse;font-size:13px" id="sta_t"><tr><th style="${TH}">المورد</th><th style="${TH}">الرصيد قبل الفترة</th><th style="${TH}">${C[0]}</th><th style="${TH}">${C[1]}</th><th style="${TH}">الرصيد الختامي</th></tr>${P.map(x=>`<tr data-n="${esc(x.n)}"><td style="${TD}"><b>${esc(x.n)}</b></td><td style="${TD}">${f(x.open)}</td><td style="${TD}">${f(x.dr)}</td><td style="${TD}">${f(x.cr)}</td><td style="${TD}"><b>${f(x.rem)}</b></td></tr>`).join('')}<tr style="background:#e4f1e7;font-weight:800"><td style="${TD}">الإجمالي (${P.length})</td><td style="${TD}">${f(T.open)}</td><td style="${TD}">${f(T.dr)}</td><td style="${TD}">${f(T.cr)}</td><td style="${TD}">${f(T.rem)}</td></tr></table>`;
+ else body=`<table style="width:100%;border-collapse:collapse;font-size:13px" id="sta_t"><tr><th style="${TH}">التاريخ</th><th style="${TH}">البيان / رقم المستند</th><th style="${TH}">${C[0]}</th><th style="${TH}">${C[1]}</th><th style="${TH}">الرصيد</th></tr>${P.map(x=>`<tr data-kn="1" class="sta_h" data-n="${esc(x.n)}"><td colspan="5" style="border:1px solid #1f7a3f;background:#e4f1e7;padding:8px 6px;font-weight:800;font-size:14px">المورد: ${esc(x.n)}</td></tr><tr data-kn="1"><td style="${TD}"></td><td style="${TD}">رصيد سابق</td><td style="${TD}"></td><td style="${TD}"></td><td style="${TD}"><b>${f(x.open)}</b></td></tr>${x.rows.map(r=>{const d=r.cr,c=r.dr;return`<tr><td style="${TD};white-space:nowrap">${r.d}</td><td style="${TD}">${esc(r.no)}${r.det==esc(r.no)?'':' · '+r.det}</td><td style="${TD}">${d?f(d):''}</td><td style="${TD}">${c?f(c):''}</td><td style="${TD}">${f(r.bal)}</td></tr>`}).join('')}<tr class="sta_e" style="font-weight:800"><td style="${TD}" colspan="4">الرصيد الختامي — ${esc(x.n)}</td><td style="${TD}">${f(x.rem)}</td></tr>`).join('')}</table>`;
+ if(!P.length)body='<div style="padding:20px;text-align:center">لا توجد أرصدة ولا حركات في هذه الفترة.</div>';
+ return{html:mkDoc('كشف حساب جميع الموردين'+(k=='sum'?' — مجمّع':' — تفصيلي'),'',rToday(),body,null,{meta:[['الفترة',per],['عدد الموردين',String(P.length)]],tot:[['إجمالي الرصيد السابق',f(T.open)],[C[0],f(T.dr)],[C[1],f(T.cr)],['إجمالي الرصيد الختامي',M(T.rem),1]]}),P,T}}
+// الموظف لا يرى الكشوف (القرار الثابت). الصلاحيات الكاملة تأتي مع الخادم
+function stAllAsk(){if(SY.on&&SY.role=='dallal')return;const r=stAllRng(),o=(v,l)=>`<option value="${v}" ${STA.p==v?'selected':''}>${l}</option>`;
+ mBox(`<b>كشف PDF لجميع الموردين</b><label>الفترة</label><select id="sta_p" onchange="STA.p=this.value;$('sta_c').style.display=this.value=='c'?'flex':'none'">${o('all','الكل')}${o('m','هذا الشهر')}${o('pm','الشهر الماضي')}${o('c','من تاريخ إلى تاريخ')}</select>
+ <div class="row" id="sta_c" style="display:${STA.p=='c'?'flex':'none'}"><div><label>من</label><input id="sta_a" type="date" value="${STA.p=='c'?r[0]:rToday().slice(0,8)+'01'}"></div><div><label>إلى</label><input id="sta_z" type="date" value="${STA.p=='c'?r[1]:rToday()}"></div></div>
+ <label>النوع</label><div class="seg" id="sta_k"><button class="${STA.k=='sum'?'on':''}" onclick="STA.k='sum';[...this.parentNode.children].forEach(b=>b.classList.toggle('on',b==this))">مجمّع</button><button class="${STA.k=='det'?'on':''}" onclick="STA.k='det';[...this.parentNode.children].forEach(b=>b.classList.toggle('on',b==this))">تفصيلي</button></div>
+ <small class="mut" style="display:block;margin:6px 0">مجمّع: سطر لكل مورد. تفصيلي: حركات كل مورد بالرصيد التراكمي. الموردون الصفريون بلا حركات لا يظهرون.</small>
+ <div class="row" style="margin-top:8px"><button class="alt" onclick="$('m').style.display='none'">إلغاء</button><button id="sta_go" onclick="stAllGo()">📄 إنشاء PDF</button></div>`)}
+function stAllGo(){if(STA.p=='c'){const a=$('sta_a').value,z=$('sta_z').value;if(!a||!z||a>z)return toast('اختر فترة صحيحة');STA.a=a;STA.z=z}
+ const[a,z]=stAllRng(),D=stAllHtml(a,z,STA.k);$('m').style.display='none';
+ makePdf(D.html,'statement-all-suppliers-'+STA.k,false,'كشف حساب جميع الموردين')}
 /* الأصناف والإعدادات */
 /* رجوع آمن + تنقل بالسحب */
 const ENTRY=['vs','ob','sti'];
@@ -639,7 +673,7 @@ function vOrd(){const L=ordAll(),can=ordCan(),cs=new Set(L.map(o=>o.off)).size;
  h+=L.length?L.map(o=>{const hd=o.off!==ps?`<div class="ogh">🏪 ${esc(o.off||'—')}</div>`:'';ps=o.off;
   return hd+`<div class="card ordc" data-id="${o.id}">${o.note?`<small class="mut" style="display:block;margin-bottom:4px">📝 ${esc(o.note)}</small>`:''}
   <div class="ordl">${(o.L||[]).map((l,i)=>`<div class="oln"><div class="olt"><b>${esc(l.item)}</b></div>${can?`<input class="oa" id="oa_${o.id}_${i}" inputmode="decimal" autocomplete="off" placeholder="المتوفر" aria-label="المتوفر من ${esc(l.item)}" value="${ordHasA(l)?esc(l.a):''}" oninput="ordA(${o.id},${i},this)" onchange="ordAL(${o.id},${i})">`:`<span class="oa ro">${ordHasA(l)?f(l.a):'—'}</span>`}<small class="ost" id="os_${o.id}_${i}">${ordStat(l)}</small></div>`).join('')}</div>
-  ${can?`<div class="ordb"><button class="alt" onclick="ordEdit(${o.id})">تعديل</button><button id="oi_${o.id}" onclick="ordRcv(${o.id})">تحويل إلى فاتورة استلام</button><button class="alt" style="color:var(--neg)" onclick="ordDel(${o.id})">حذف</button></div>`:''}<button class="alt ords" id="ow_${o.id}" onclick="ordSend(${o.id})">💬 إرسال الطلب للمورد (واتساب)</button></div>`}).join(''):`<div class="card mut">لا توجد طلبات.</div>`;
+  ${can?`<div class="ordb"><button class="alt" onclick="ordEdit(${o.id})">تعديل</button><button id="oi_${o.id}" onclick="ordRcv(${o.id})">تحويل إلى فاتورة استلام</button><button class="alt" style="color:var(--neg)" onclick="ordDel(${o.id})">حذف</button></div>`:''}<div class="row ords"><button class="alt" id="ow_${o.id}" onclick="ordSend(${o.id})">💬 إرسال نص</button><button class="alt" id="op_${o.id}" onclick="ordPdf(${o.id})">📄 إرسال PDF</button></div></div>`}).join(''):`<div class="card mut">لا توجد طلبات.</div>`;
  return h}
 // خانة «المتوفر»: تُحفظ فور الكتابة (بلا إعادة رسم حتى لا يضيع المؤشر). فارغ = لم يُكتب، 0 = غير متوفر
 function ordA(id,i,el){if(!ordCan())return;const o=(S.ord||[]).find(z=>z.id==id),l=o&&o.L&&o.L[i];if(!l)return;
@@ -713,6 +747,10 @@ function ordTxt(o){const L=['طلب'+(S.me.name?' من '+S.me.name:''),'إلى �
  (o.L||[]).forEach((l,i)=>L.push((i+1)+') '+l.item+': '+f(ordQ(l.q))));
  if(o.note)L.push('--------','ملاحظة: '+o.note);if(S.me.ph)L.push('للتواصل: '+S.me.ph);return L.join('\n')}
 function ordSend(id){const o=ordLive().find(z=>z.id==id);if(o)shareTxt(ordTxt(o))}
+// «إرسال PDF»: نفس محتوى النص في مستند بقالب الفواتير (mkDoc)، ويُشارك مباشرة (واتساب) مع النص كتعليق. المطلوب فقط، بلا المتوفر ولا أسعار
+function ordDoc(o){const L=(o.L||[]).filter(l=>l.item);
+ return{name:'order-'+o.off,cap:ordTxt(o),html:mkDoc('طلب أصناف','',o.d||rToday(),tbl(['م','الصنف','العدد المطلوب'],L.map((l,i)=>[i+1,esc(l.item),f(ordQ(l.q))])),null,{party:[['المورد',esc(o.off)]],meta:[['عدد الأصناف',String(L.length)]],note:esc(o.note||'')})}}
+function ordPdf(id){const o=ordLive().find(z=>z.id==id);if(!o)return;const d=ordDoc(o);makePdf(d.html,d.name,true,d.cap)}
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key!='Enter'||!t.matches('#app input,#app select')||t.type=='file'||t.type=='search')return;e.preventDefault();
  if(tab=='sti'&&t.id=='item'&&$('sg').style.display=='block'&&SGL.length){sgPick(0);return}
  if(t.id=='obn'&&$('sg').style.display=='block'&&SGL.length){sxPick(0);return}if(tab=='sti'&&t.id=='off'){if($('sg').style.display=='block'&&SGL.length&&SXI=='off'){sxPick(0);return}return addLineS()}
