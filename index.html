@@ -193,7 +193,7 @@ const SC=[
 const SEC_OF={ord:'ord',ordt:'ord',sti:'stk',sdy:'stk',off:'acc',vs:'vch',ob:'ob',log:'log',set:'set',sct:'set',sme:'set',sbk:'set',cfg:'set',sus:'set',ssub:'set',plt:'set',aud:'set'};
 /* عناوين شاشات الإعدادات (كل واحدة تُفتح من بطاقة في «الإعدادات») */
 const HT={cfg:'الإعدادات',sct:'الموردين',set:'الأصناف',sme:'بياناتي والمظهر',sbk:'النسخ الاحتياطي',sus:'المستخدمون',ssub:'الاشتراك',plt:'لوحة المنصة',aud:'سجل التدقيق'};
-let LSUB={},PV=[];const VER='2026-12-13 · 29';
+let LSUB={},PV=[];const VER='2026-12-14 · 30';
 let NVS=[],PBK=0,LEAVING=0;
 function go(t,nopush){if(!syCan(t)){toast('غير متاح لحسابك');t='home'}const t0=tab,sm=t0!=t&&SEC_OF[t0]&&SEC_OF[t0]==SEC_OF[t]&&SEC_OF[t]!='set';if(t!=tab&&!nopush&&!PBK&&!sm){NVS.push(tab);if(NVS.length>30)NVS.shift()}if(t!=tab){po=0;QS='';vp='';DYD=''}tab=t;sel=null;if(t!='sti')LS=null;const c=SEC_OF[t];if(c)LSUB[c]=t;render();try{if(!nopush){if(sm)history.replaceState({t},'');else history.pushState({t},'')}window.scrollTo(0,0)}catch(e){}}
 try{window.addEventListener('popstate',e=>{const t=e.state&&e.state.t||'home';if(LEAVING){LEAVING=0;go(t,1);return}if(t!=tab&&dirtyForm()){try{history.pushState({t:tab},'')}catch(x){}leaveAsk(()=>{LEAVING=1;history.back()});return}go(t,1)});history.replaceState({t:'home'},'')}catch(e){}
@@ -786,7 +786,8 @@ function ordPdf(id){const o=ordLive().find(z=>z.id==id);if(!o)return;const d=ord
  قبل أن يُوضع رابط المشروع والمفتاح العلني (SBC فارغ) يعمل التطبيق محلياً كما كان، وبعدها الحساب إجباري.
  الصلاحيات الحقيقية في الخادم (RLS): الموظف لا يقرأ السندات ولا الأرصدة أصلاً. الواجهة هنا تعكسها فقط.
  أي إصلاح يُنقل يدوياً من التاجر الحر يُسجَّل في docs/WORKLOG.md «متابعة Tajer». */
-const SBC={url:window.__SBURL!==undefined?window.__SBURL:'',key:window.__SBKEY!==undefined?window.__SBKEY:''};
+/* مشروع Supabase الخاص بحسبة الموردين (Mumbai). المفتاح العلني فقط (publishable) — آمن في المتصفح لأن الحماية في RLS */
+const SBC={url:window.__SBURL!==undefined?window.__SBURL:'https://xytwgqtpqlsymjvlmpyc.supabase.co',key:window.__SBKEY!==undefined?window.__SBKEY:'sb_publishable_AOM2dXtaJJl8SalI7f5SZA_2KwtyEwg'};
 const SKEY='mk_sess',MKEY='mk_me',BKEY='mk_base',RN={owner:'المالك',dallal:'الموظف',accountant:'المحاسب'},RNA={owner:'مالك',dallal:'موظف',accountant:'محاسب'};
 const cj=o=>o===null||typeof o!='object'?JSON.stringify(o):Array.isArray(o)?'['+o.map(cj).join(',')+']':'{'+Object.keys(o).filter(k=>o[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+cj(o[k])).join(',')+'}';
 const fh=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)+s.length.toString(36)};

@@ -3,8 +3,10 @@
 //
 // لماذا دالة على الخادم؟ إنشاء حساب بكلمة مرور مؤقتة وإعادة تعيين كلمة مرور مستخدم آخر يحتاجان
 // «مفتاح الخدمة» (service role / secret key). هذا المفتاح لا يوضع أبداً في التطبيق ولا في المستودع:
-// Supabase يوفّره للدالة تلقائياً من متغيرات البيئة داخل مشروعك (SUPABASE_SERVICE_ROLE_KEY)،
-// أو تضيفه أنت كسر باسم MK_SERVICE_KEY من لوحة Supabase إن كان مشروعك على المفاتيح الجديدة (sb_secret_...).
+// Supabase يوفّره للدالة تلقائياً من متغيرات البيئة داخل مشروعك. الترتيب:
+//   1) MK_SERVICE_KEY إن أضفته أنت كسر من لوحة Supabase (اختياري).
+//   2) المفتاح السري الجديد من SUPABASE_SECRET_KEYS (قاموس JSON، نأخذ «default» أو أول مفتاح).
+//   3) المفتاح القديم SUPABASE_SERVICE_ROLE_KEY (Supabase يوقف المفاتيح القديمة في 2027).
 //
 // كل الصلاحيات تُفحص في قاعدة البيانات (دوال staff_* في supabase_patch_v29.sql): هذه الدالة فقط
 //  1) تتحقق من هوية المتصل من رمز دخوله، 2) تستدعي دوال الفحص باسمه، 3) تنشئ الحساب أو تغيّر كلمة المرور.
@@ -17,7 +19,17 @@
 // =====================================================================
 
 const SB_URL = (Deno.env.get("SUPABASE_URL") || "").replace(/\/+$/, "");
-const SKEY = Deno.env.get("MK_SERVICE_KEY") || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+function secretKey(): string {
+  try {
+    const d = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}");
+    if (d && typeof d === "object") {
+      const v = typeof d.default === "string" && d.default ? d.default : Object.values(d).find((x) => typeof x === "string" && x);
+      if (typeof v === "string") return v;
+    }
+  } catch { /* قيمة غير صالحة: نكمل بالمفتاح القديم */ }
+  return "";
+}
+const SKEY = Deno.env.get("MK_SERVICE_KEY") || secretKey() || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 
 const CORS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",

@@ -16,5 +16,8 @@ bad = [f for f in files if os.path.isfile(os.path.join(ROOT, f)) and not f.start
 t.ok('لا مفاتيح سرية في الملفات', not bad, bad)
 mk = re.search(r"window\.__SBKEY!==undefined\?window\.__SBKEY:'([^']*)'", html)
 t.ok('مفتاح Supabase في index.html علني (publishable) أو فارغ', mk and (mk.group(1) == '' or mk.group(1).startswith('sb_publishable_')), mk and mk.group(1)[:20])
+mu = re.search(r"window\.__SBURL!==undefined\?window\.__SBURL:'([^']*)'", html)
+t.ok('رابط Supabase لمشروع حسبة الموردين (ليس مشروع التاجر الحر)', mu and re.fullmatch(r'https://xytwgqtpqlsymjvlmpyc\.supabase\.co', mu.group(1)) and 'obvicsodrphqkvmqamgs' not in html, mu and mu.group(1))
+t.ok('مفتاح Supabase موجود ويبدأ بـ sb_publishable_', mk and mk.group(1).startswith('sb_publishable_'))
 t.ok('manifest صالح', json.load(open(ROOT + '/manifest.json', encoding='utf-8')).get('start_url'))
 t.done()
