@@ -187,10 +187,13 @@ def main(br):
     t.ok('التجديد بكود 3 شهور يرفع القراءة فقط', not O.evaluate('SY.exp') and O.evaluate('SY.sub.kind') == 'm3')
 
     # ---------- 9) مدير المنصة: الأكواد ببادئة HM- ----------
+    t.ok('نوع 6 شهور في شاشة الاشتراك والأنواع', O.evaluate("SKN.m6") == '6 شهور' and '6 شهور' in O.inner_text('#app'))
     t.ok('غير المدير لا يرى لوحة المنصة', not O.evaluate("syCan('plt')"))
     sql("select set_config('request.jwt.claim.sub','',false); select platform_grant('o@x.com')")
     O.evaluate('syPltChk().then(()=>{syRole()})'); O.wait_for_timeout(800); O.evaluate("go('plt')"); O.wait_for_timeout(500)
-    O.fill('#pl_n', '2'); O.click('#pl_b'); O.wait_for_timeout(1500)
+    t.ok('لوحة المنصة: الأنواع تجريبي و3 و6 شهور وسنة', O.evaluate("[...$('pl_k').options].map(o=>o.value)") == ['trial', 'm3', 'm6', 'y1'])
+    O.select_option('#pl_k', 'm6'); O.fill('#pl_n', '2'); O.click('#pl_b'); O.wait_for_timeout(1500)
+    t.ok('أكواد 6 شهور في الخادم', sql("select count(*) from sub_codes where kind='m6'") == '2')
     cs = O.evaluate('PLT.last')
     t.ok('توليد كودين ببادئة HM-', len(cs) == 2 and all(re.fullmatch(r'HM-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}', c) for c in cs), cs)
     r = rpc(D, 'plt_make_codes', {'kind': 'y1', 'n': 1})

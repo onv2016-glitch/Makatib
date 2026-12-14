@@ -11,7 +11,7 @@
 --       orders       طلبات الموردين (S.ord) — قائمة تجهيز لا تدخل الرصيد
 --   · القوائم (الموردون والأصناف)، وإعدادات المنشأة، ومسودة كل مستخدم، وسجل التدقيق.
 --   · ترقيم موحّد من الخادم لأرقام فواتير الاستلام (م-) وسندات الدفع (ص-) فلا تتكرر بين الأجهزة.
---   · الاشتراكات بأكواد تبدأ بـ HM- (تجريبي 7 أيام · 3 شهور · سنة · دائم) ولوحة مدير المنصة.
+--   · الاشتراكات بأكواد تبدأ بـ HM- (تجريبي 7 أيام · 3 شهور · 6 شهور · سنة · دائم) ولوحة مدير المنصة.
 --   · حسابات الموظفين بكلمة مرور مؤقتة (عبر دالة الخادم mk-admin) والدعوات، والمالك المؤسس.
 --   · حد 20 مستخدماً للمنشأة (الأعضاء + الدعوات المعلّقة)، وحد 20 دعوة في اليوم.
 --
@@ -319,7 +319,7 @@ create table if not exists platform_meta (k text primary key, v text not null);
 
 create table if not exists org_subs (               -- اشتراك كل منشأة
   org_id uuid primary key references orgs(id) on delete cascade,
-  kind text not null check (kind in ('lifetime', 'trial', 'm3', 'y1', 'custom')),
+  kind text not null check (kind in ('lifetime', 'trial', 'm3', 'm6', 'y1', 'custom')),
   starts timestamptz not null default now(),
   ends timestamptz,                                  -- null = دائم
   updated_by uuid,
@@ -327,11 +327,15 @@ create table if not exists org_subs (               -- اشتراك كل منش�
   check ((kind = 'lifetime') = (ends is null))
 );
 
+-- أنواع الاشتراك: القيد يُعاد ضبطه كل تشغيل (حذف قيد check وإعادته لا يمس أي بيانات)
+alter table org_subs drop constraint if exists org_subs_kind_check;
+alter table org_subs add constraint org_subs_kind_check check (kind in ('lifetime', 'trial', 'm3', 'm6', 'y1', 'custom'));
+
 create table if not exists sub_codes (              -- أكواد الاشتراك (يُحفظ هاش الكود فقط وآخر 4 أحرف)
   id bigint generated always as identity primary key,
   hash text not null unique,
   hint text not null,
-  kind text not null check (kind in ('trial', 'm3', 'y1')),
+  kind text not null check (kind in ('trial', 'm3', 'm6', 'y1')),
   note text,
   created_by uuid,
   created_at timestamptz not null default now(),
@@ -340,6 +344,8 @@ create table if not exists sub_codes (              -- أكواد الاشترا
   used_at timestamptz,
   revoked_at timestamptz
 );
+alter table sub_codes drop constraint if exists sub_codes_kind_check;
+alter table sub_codes add constraint sub_codes_kind_check check (kind in ('trial', 'm3', 'm6', 'y1'));
 
 create table if not exists sub_log (                -- تاريخ كل تفعيل وتجديد وتعديل
   id bigint generated always as identity primary key,
@@ -363,7 +369,7 @@ on conflict (org_id) do nothing;
 
 create or replace function sub_iv(k text) returns interval
 language sql immutable as
-$$ select case k when 'trial' then interval '7 days' when 'm3' then interval '3 months' when 'y1' then interval '1 year' end $$;
+$$ select case k when 'trial' then interval '7 days' when 'm3' then interval '3 months' when 'm6' then interval '6 months' when 'y1' then interval '1 year' end $$;
 
 -- توحيد الكود المُدخل: أرقام عربية → لاتينية، حذف الشرطات والمسافات، أحرف كبيرة
 create or replace function code_norm(c text) returns text
@@ -400,7 +406,7 @@ begin
   insert into audit_log(org_id, tbl, ref, action, note)
   values (o, 'subscription', k, 'sub',
           case act when 'create' then 'تفعيل اشتراك' when 'redeem' then 'تجديد بكود' else 'تعديل من إدارة المنصة' end
-          || ' · ' || case k when 'trial' then 'تجريبي 7 أيام' when 'm3' then '3 شهور' when 'y1' then 'سنة' when 'lifetime' then 'دائم' else 'مخصص' end
+          || ' · ' || case k when 'trial' then 'تجريبي 7 أيام' when 'm3' then '3 شهور' when 'm6' then '6 شهور' when 'y1' then 'سنة' when 'lifetime' then 'دائم' else 'مخصص' end
           || case when ne is null then '' else ' · حتى ' || to_char(ne at time zone 'Asia/Riyadh', 'YYYY-MM-DD') end);
 end $$;
 
@@ -834,7 +840,7 @@ language plpgsql security definer set search_path = public as $$
 declare out jsonb := '[]'::jsonb; c text; i int := 0; tries int := 0;
 begin
   if not is_platform_admin() then raise exception 'لمدير المنصة فقط' using errcode = '42501'; end if;
-  if kind not in ('trial', 'm3', 'y1') then raise exception 'نوع غير معروف'; end if;
+  if kind not in ('trial', 'm3', 'm6', 'y1') then raise exception 'نوع غير معروف'; end if;
   if n is null or n < 1 or n > 50 then raise exception 'العدد من 1 إلى 50'; end if;
   while i < n loop
     tries := tries + 1; if tries > n * 10 then raise exception 'تعذر توليد الأكواد'; end if;

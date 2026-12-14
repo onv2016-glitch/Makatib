@@ -904,7 +904,7 @@ async function auNoOrg(){let pa=0;try{pa=(await sbq('/rest/v1/rpc/is_platform_ad
  <hr style="border:0;border-top:1px solid var(--bd);margin:14px 0"><b>أنا المالك وأريد إنشاء منشأتي</b>
  <label>اسم المنشأة</label><input id="og_n" maxlength="120" placeholder="مثال: مؤسسة النور للخضار"><label>اسمك</label><input id="og_w" maxlength="60" placeholder="مثال: غيث">
  <label>كود الاشتراك${pa?' (اختياري لمدير المنصة: بدونه الاشتراك دائم)':''}</label><input id="og_c" dir="ltr" style="text-align:left" placeholder="HM-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
- ${pa?'':'<small class="mut" style="display:block;line-height:1.7;margin-top:4px">للحصول على كود (تجريبي 7 أيام، أو 3 شهور، أو سنة) تواصل مع مزوّد البرنامج.</small>'}
+ ${pa?'':'<small class="mut" style="display:block;line-height:1.7;margin-top:4px">للحصول على كود (تجريبي 7 أيام، أو 3 شهور، أو 6 شهور، أو سنة) تواصل مع مزوّد البرنامج.</small>'}
  <div id="aue" class="neg" style="display:none;margin:8px 0;font-size:14px"></div>
  <button style="width:100%" id="og_b" onclick="auMkOrg()">إنشاء المنشأة</button>
  <button class="alt" style="width:100%;margin-top:8px" onclick="syOut(1)">تسجيل الخروج</button></div>`)}
@@ -1157,7 +1157,7 @@ async function syAudLoad(more){const e=$('aud_l');if(!e)return;
  الخادم هو الحكم: منشأة منتهية الاشتراك يرفض أي كتابة فيها (رمز MKEXP). هنا نعكس الحالة في الواجهة فقط:
  قراءة وتصدير، ولا نرسل شيئاً، ولا نرجع أي سجل محلي (العمليات غير المرفوعة تبقى على الجهاز وتُرفع بعد التجديد). */
 const SUBK='mk_sub',SUBX='انتهى الاشتراك: البرنامج للعرض والتصدير فقط حتى التجديد';
-const SKN={lifetime:'دائم',trial:'تجريبي 7 أيام',m3:'3 شهور',y1:'سنة',custom:'مخصص'};
+const SKN={lifetime:'دائم',trial:'تجريبي 7 أيام',m3:'3 شهور',m6:'6 شهور',y1:'سنة',custom:'مخصص'};
 const subDate=t=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(t))}catch(e){return String(t||'').slice(0,10)}};
 const subDays=()=>{const s=SY.sub;if(!s||!s.ends)return null;return Math.max(0,Math.ceil((Date.parse(s.ends)-(Date.now()+(SY.subSk||0)))/864e5))};
 function subCalc(){const s=SY.sub;SY.exp=s&&(s.active===false||(s.ends&&Date.parse(s.ends)<=Date.now()+(SY.subSk||0)))?1:0}
@@ -1182,7 +1182,7 @@ function vSub(){if(!SY.on||SY.role!='owner')return'<h1>الاشتراك</h1><div
  return`<h1>الاشتراك</h1><div class="card" id="sb_st"><div class="li"><span>نوع الاشتراك</span><b>${esc(SKN[s.kind]||'—')}</b></div>
  <div class="li"><span>الحالة</span><b class="${SY.exp?'neg':'pos'}">${SY.exp?'منتهي — للعرض والتصدير فقط':'ساري'}</b></div>
  ${life?'<div class="li"><span>ينتهي</span><b>لا ينتهي</b></div>':`<div class="li"><span>ينتهي في</span><b dir="ltr">${s.ends?esc(subDate(s.ends)):'—'}</b></div>${d!=null&&!SY.exp?`<div class="li"><span>المتبقي</span><b>${d} يوم</b></div>`:''}`}</div>
- ${life?'<div class="card mut">اشتراك منشأتك دائم ولا يحتاج تجديداً.</div>':`<div class="card"><b>تجديد بكود</b><small class="mut" style="display:block;margin:4px 0;line-height:1.7">أدخل كود 3 شهور أو سنة. المدة تُضاف على المتبقي من اشتراكك (أو تبدأ من اليوم إذا كان منتهياً).</small>
+ ${life?'<div class="card mut">اشتراك منشأتك دائم ولا يحتاج تجديداً.</div>':`<div class="card"><b>تجديد بكود</b><small class="mut" style="display:block;margin:4px 0;line-height:1.7">أدخل كود 3 شهور أو 6 شهور أو سنة. المدة تُضاف على المتبقي من اشتراكك (أو تبدأ من اليوم إذا كان منتهياً).</small>
  <input id="sb_c" dir="ltr" style="text-align:left" placeholder="HM-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" onkeydown="if(event.key=='Enter')syRedeem()">
  <div id="sb_x" class="neg" style="display:none;margin:6px 0"></div><button id="sb_b" style="width:100%;margin-top:8px" onclick="syRedeem()">تفعيل الكود</button></div>`}`}
 async function syRedeem(){const c=(($('sb_c')||{}).value||'').trim(),b=$('sb_b'),x=$('sb_x');x.style.display='none';if(!c){x.textContent='أدخل كود الاشتراك';x.style.display='block';return}
@@ -1193,7 +1193,7 @@ async function syRedeem(){const c=(($('sb_c')||{}).value||'').trim(),b=$('sb_b')
 let PLT={orgs:[],codes:[],last:[]};
 function vPlt(){if(!SY.on||!SY.pa)return'<h1>لوحة المنصة</h1><div class="card">لمدير المنصة فقط</div>';setTimeout(pltLoad,0);
  return`<h1>لوحة المنصة</h1><div class="card"><b>توليد أكواد اشتراك</b>
- <label>النوع</label><select id="pl_k"><option value="trial">تجريبي 7 أيام (للتسجيل الجديد فقط)</option><option value="m3">3 شهور</option><option value="y1">سنة</option></select>
+ <label>النوع</label><select id="pl_k"><option value="trial">تجريبي 7 أيام (للتسجيل الجديد فقط)</option><option value="m3">3 شهور</option><option value="m6">6 شهور</option><option value="y1">سنة</option></select>
  <label>العدد (1 – 50)</label><input id="pl_n" type="number" inputmode="numeric" min="1" max="50" value="1">
  <label>ملاحظة (اختياري، مثل اسم العميل)</label><input id="pl_t" maxlength="120">
  <div id="pl_x" class="neg" style="display:none;margin:6px 0"></div><button id="pl_b" style="width:100%;margin-top:8px" onclick="pltMake()">توليد</button><div id="pl_o"></div></div>

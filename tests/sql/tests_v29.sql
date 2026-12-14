@@ -117,7 +117,9 @@ create table t.codes(k text, c text);
 insert into t.codes select 'y1', jsonb_array_elements_text(t.v(:'P', $q$select plt_make_codes('y1',3,'اختبار')::text$q$)::jsonb);
 insert into t.codes select 'trial', jsonb_array_elements_text(t.v(:'P', $q$select plt_make_codes('trial',2,null)::text$q$)::jsonb);
 insert into t.codes select 'm3', jsonb_array_elements_text(t.v(:'P', $q$select plt_make_codes('m3',2,null)::text$q$)::jsonb);
-select t.chk('الأكواد تبدأ بـ HM- وشكلها صحيح', (select count(*) from t.codes where c ~ '^HM-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$') = 7,
+insert into t.codes select 'm6', jsonb_array_elements_text(t.v(:'P', $q$select plt_make_codes('m6',1,null)::text$q$)::jsonb);
+select t.chk('نوع غير معروف مرفوض (لا شهر واحد مثلاً)', t.st(:'P', $q$select plt_make_codes('m1',1,null)$q$) <> 'ok');
+select t.chk('الأكواد تبدأ بـ HM- وشكلها صحيح', (select count(*) from t.codes where c ~ '^HM-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$') = 8,
   (select string_agg(c, ' ') from t.codes));
 select t.chk('الخادم يحفظ بصمة الكود فقط (لا نص الكود)', not exists (select 1 from sub_codes s join t.codes c on s.hash = c.c or s.hint = c.c));
 select t.chk('توليد 51 كوداً مرفوض', t.st(:'P', $q$select plt_make_codes('y1',51,null)$q$) <> 'ok');
@@ -277,6 +279,9 @@ select t.chk('الكود التجريبي لا يجدّد', t.st(:'O', format($q
 select t.chk('الموظف لا يجدّد', t.st(:'D', format($q$select redeem_code(%L,%L)$q$, :'oa', (select c from t.codes where k = 'm3' limit 1))) = '42501');
 select t.chk('المالك يجدّد بكود 3 شهور', (t.v(:'O', format($q$select redeem_code(%L,%L)::text$q$, :'oa', (select c from t.codes where k = 'm3' limit 1)))::jsonb ->> 'active') = 'true');
 select t.chk('...والكتابة تعود', t.st(:'O', format($q$insert into stock(org_id,app_id,rec) values (%L,'s12','{"d":"2026-12-06"}')$q$, :'oa')) = 'ok');
+select ends as e3 from org_subs where org_id = :'oa' \gset
+select t.chk('المالك يجدّد بكود 6 شهور', (t.v(:'O', format($q$select redeem_code(%L,%L)::text$q$, :'oa', (select c from t.codes where k = 'm6' limit 1)))::jsonb ->> 'kind') = 'm6');
+select t.chk('...تُضاف 6 شهور على المتبقي', (select ends from org_subs where org_id = :'oa') = :'e3'::timestamptz + interval '6 months');
 select t.chk('...وسطر اشتراك في سجل التدقيق', exists (select 1 from audit_log where org_id = :'oa' and action = 'sub' and note like 'تجديد بكود%'));
 select t.chk('اشتراك دائم لا يقبل كوداً', t.st(:'P', format($q$select redeem_code((select id from orgs where name = 'منصة'),%L)$q$, (select c from t.codes where k = 'm3' offset 1 limit 1))) = 'MKCOD');
 select t.chk('المدير يمدّد 30 يوماً', t.st(:'P', format($q$select plt_set_sub(%L,'extend',30)$q$, :'ob')) = 'ok');
