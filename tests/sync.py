@@ -46,6 +46,14 @@ def main(br):
     t.ok('مفاتيح التاجر الحر لم تُمس', p0.evaluate("localStorage.getItem('tj_sess')!==null&&localStorage.getItem('hisbat_v1')!==null"))
     ctx0.close()
 
+    # ---------- 0ب) النسخة الحقيقية (بلا إعدادات اختبار): شاشة الدخول، ولا أي اتصال بالخادم قبل الدخول ----------
+    ctxR = br.new_context(viewport={'width': 390, 'height': 800}, service_workers='block'); hits = []
+    ctxR.route('**/*.supabase.co/**', lambda r: (hits.append(r.request.url), r.abort()))
+    pR = ctxR.new_page(); pR.goto(URL); pR.wait_for_timeout(900)
+    t.ok('النسخة المنشورة: الحساب إجباري (شاشة الدخول)', vis(pR, '#au_e') and pR.evaluate("SBC.url").startswith('https://xytwgqtpqlsymjvlmpyc.'))
+    t.ok('لا اتصال بالخادم الحقيقي قبل تسجيل الدخول', not hits, hits[:2])
+    ctxR.close()
+
     # ---------- 1) المالك: حساب جديد ← بلا منشأة ← إنشاء منشأة بكود HM- ----------
     O = page(br, errs=errs, sb=SB)
     t.ok('مع رابط Supabase: الحساب إجباري (شاشة الدخول)', vis(O, '#au_e') and 'حسبة الموردين' in au(O))
