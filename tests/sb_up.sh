@@ -14,7 +14,7 @@ $PS -d mk_s -f tests/sql/prelude.sql -f db/supabase_patch_v29.sql >/dev/null 2>/
 DENO=$(bash tests/setup_deno.sh) || { echo "تعذر تجهيز Deno"; exit 1; }
 # المفتاح من SUPABASE_SECRET_KEYS (كما في مشاريع Supabase الجديدة)، والقديم خاطئ عمداً: لو اختارته الدالة تفشل الاختبارات
 (FN_PORT=54402 SUPABASE_URL=http://127.0.0.1:54400 SUPABASE_SECRET_KEYS="{\"default\":\"$SVC\"}" SUPABASE_SERVICE_ROLE_KEY=wrong_legacy_key nohup "$DENO" run --allow-net --allow-env tests/mock/fn_serve.ts >/tmp/mk_fn.log 2>&1 &)
-(MOCK_SERVICE_KEY=$SVC MOCK_FN_PORT=54402 nohup python3 tests/mock/sbmock.py 54400 mk_s >/tmp/mk_mock.log 2>&1 &)
+(MOCK_REUSE_S=2 MOCK_SERVICE_KEY=$SVC MOCK_FN_PORT=54402 nohup python3 tests/mock/sbmock.py 54400 mk_s >/tmp/mk_mock.log 2>&1 &)
 for i in $(seq 1 40); do
   if grep -q "mock on" /tmp/mk_mock.log 2>/dev/null && grep -q "fn on" /tmp/mk_fn.log 2>/dev/null; then echo OK; exit 0; fi; sleep 0.5
 done

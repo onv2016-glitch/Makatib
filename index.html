@@ -193,7 +193,7 @@ const SC=[
 const SEC_OF={ord:'ord',ordt:'ord',sti:'stk',sdy:'stk',off:'acc',vs:'vch',ob:'ob',log:'log',set:'set',sct:'set',sme:'set',sbk:'set',cfg:'set',sus:'set',ssub:'set',plt:'set',aud:'set'};
 /* عناوين شاشات الإعدادات (كل واحدة تُفتح من بطاقة في «الإعدادات») */
 const HT={cfg:'الإعدادات',sct:'الموردين',set:'الأصناف',sme:'بياناتي والمظهر',sbk:'النسخ الاحتياطي',sus:'المستخدمون',ssub:'الاشتراك',plt:'لوحة المنصة',aud:'سجل التدقيق'};
-let LSUB={},PV=[];const VER='2026-12-14 · 30';
+let LSUB={},PV=[];const VER='2026-12-15 · 31';
 let NVS=[],PBK=0,LEAVING=0;
 function go(t,nopush){if(!syCan(t)){toast('غير متاح لحسابك');t='home'}const t0=tab,sm=t0!=t&&SEC_OF[t0]&&SEC_OF[t0]==SEC_OF[t]&&SEC_OF[t]!='set';if(t!=tab&&!nopush&&!PBK&&!sm){NVS.push(tab);if(NVS.length>30)NVS.shift()}if(t!=tab){po=0;QS='';vp='';DYD=''}tab=t;sel=null;if(t!='sti')LS=null;const c=SEC_OF[t];if(c)LSUB[c]=t;render();try{if(!nopush){if(sm)history.replaceState({t},'');else history.pushState({t},'')}window.scrollTo(0,0)}catch(e){}}
 try{window.addEventListener('popstate',e=>{const t=e.state&&e.state.t||'home';if(LEAVING){LEAVING=0;go(t,1);return}if(t!=tab&&dirtyForm()){try{history.pushState({t:tab},'')}catch(x){}leaveAsk(()=>{LEAVING=1;history.back()});return}go(t,1)});history.replaceState({t:'home'},'')}catch(e){}
@@ -848,9 +848,26 @@ Object.assign(SY,{org:null,name:'',uid:null,email:'',base:{},ts:{},busy:0,pt:nul
 
 /* ---------- الاتصال ---------- */
 let RFP=null;
-async function sbRefresh(force){if(!SS)return;if(!force&&SS.exp-Date.now()>60000)return;if(RFP)return RFP;
- RFP=(async()=>{try{const r=await fetch(SBC.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SBC.key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:SS.refresh})});
-  const j=await r.json();if(!r.ok||!j.access_token)throw{st:r.status};sessSet(j)}catch(e){if(e&&e.st>=400&&e.st<500){SS=null;try{localStorage.removeItem(SKEY)}catch(_){}throw{st:401,msg:'انتهت الجلسة، سجّل دخولك من جديد',auth:1}}throw{offline:true,msg:'لا يوجد اتصال'}}finally{RFP=null}})();return RFP}
+/* الجلسة بين النوافذ: التطبيق قد يكون مفتوحاً في أكثر من نافذة على نفس الجهاز (تاب + التطبيق المثبّت) وكلها تشترك في mk_sess.
+   Supabase يستعمل رمز التجديد مرة واحدة، وإذا استُعمل الرمز القديم مرة ثانية يلغي الجلسة كلها (خروج مفاجئ).
+   لذلك: نافذة واحدة تجدّد في كل مرة (navigator.locks)، والباقي تأخذ الرمز الجديد من mk_sess بدل تجديد ثانٍ. */
+const sessLS=()=>{try{return JSON.parse(localStorage.getItem(SKEY))}catch(e){return null}};
+function sessAdopt(){const x=sessLS();if(x&&SS&&x.uid===SS.uid&&x.refresh&&x.refresh!==SS.refresh&&x.access){SS=x;return true}return false}
+const sessLock=fn=>{try{if(navigator.locks&&navigator.locks.request)return navigator.locks.request('mk_refresh',fn)}catch(e){}return fn()};
+async function sbRefresh(force){if(!SS)return;if(sessAdopt()&&SS.exp-Date.now()>60000)return;if(!force&&SS.exp-Date.now()>60000)return;if(RFP)return RFP;
+ const used=SS.refresh;
+ RFP=Promise.resolve(sessLock(async()=>{if(!SS)return;if(SS.refresh!==used||(sessAdopt()&&SS.exp-Date.now()>60000))return;/* جدّدتها نافذة أخرى أثناء الانتظار */
+  try{const r=await fetch(SBC.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SBC.key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:SS.refresh})});
+   const j=await r.json();if(!r.ok||!j.access_token)throw{st:r.status};sessSet(j)}
+  catch(e){
+   // الرمز مرفوض فعلاً (4xx) — إلا إذا كانت نافذة أخرى جدّدت للتو، أو كان رفضاً مؤقتاً (429 كثرة طلبات، 408 مهلة): لا نُخرج المستخدم
+   if(e&&e.st>=400&&e.st<500&&e.st!==429&&e.st!==408){if(sessAdopt())return;SS=null;try{localStorage.removeItem(SKEY)}catch(_){}throw{st:401,msg:'انتهت الجلسة، سجّل دخولك من جديد',auth:1}}
+   throw{offline:true,msg:'لا يوجد اتصال'}}})).finally(()=>{RFP=null});return RFP}
+// نافذة أخرى على نفس الجهاز غيّرت الجلسة: جدّدتها (نأخذ الرمز الجديد)، أو سجّلت الخروج أو دخلت بحساب آخر (نعيد التحميل حتى لا تختلط الحسابات والبيانات)
+addEventListener('storage',e=>{if(e.key!==SKEY||!SBC.url)return;let x=null;try{x=JSON.parse(e.newValue)}catch(_){}
+ if(x&&SS&&x.uid===SS.uid){if(x.refresh&&x.access)SS=x;return}
+ if(!x&&!SS)return;
+ location.reload()});
 function sessSet(j){SS={access:j.access_token,refresh:j.refresh_token,exp:Date.now()+(j.expires_in||3600)*1000,uid:(j.user&&j.user.id)||(SS&&SS.uid),email:(j.user&&j.user.email)||(SS&&SS.email)};try{localStorage.setItem(SKEY,JSON.stringify(SS))}catch(e){}}
 async function sbq(path,o){o=o||{};const h=Object.assign({apikey:SBC.key,'Content-Type':'application/json'},o.h||{});
  if(!o.anon&&SS){await sbRefresh();h.Authorization='Bearer '+SS.access}

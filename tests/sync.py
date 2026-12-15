@@ -235,6 +235,33 @@ def main(br):
     t.ok('بعد خروج الموظف: لا بيانات على الجهاز', D.evaluate("localStorage.getItem('makatib_v1')===null||!(JSON.parse(localStorage.getItem('makatib_v1')).stock||[]).length") and vis(D, '#au_e'))
     t.ok('الدخول من جديد يعيد البيانات من الخادم', (login(D, 'd@x.com', 'Newpass99') or True) and wait(D, "SY.on&&S.stock.length>=2"))
 
+    # ---------- 12) الجلسة بين نافذتين على نفس الجهاز (تاب + التطبيق المثبّت) ----------
+    # المحاكي مثل Supabase: رمز التجديد يُستعمل مرة، والقديم بعد المهلة يلغي الجلسة كلها (كان يُخرج المالك فجأة)
+    sql("update mock.rt set revoked=false")
+    P2 = O.context.new_page(); P2.on('pageerror', lambda e: errs.append(str(e))); P2.goto(URL)
+    t.ok('النافذة الثانية تفتح بنفس الجلسة', wait(P2, 'SY.on===true') and P2.evaluate('SY.uid') == O.evaluate('SY.uid'))
+    old = P2.evaluate('JSON.parse(JSON.stringify(SS))')
+    O.evaluate('(async()=>{SS.exp=0;await sbRefresh()})()'); O.wait_for_timeout(600)
+    t.ok('نافذة جدّدت الجلسة: الثانية أخذت الرمز الجديد', P2.evaluate('SS.refresh') == O.evaluate('SS.refresh') != old['refresh'])
+    O.wait_for_timeout(2600)   # بعد مهلة إعادة الاستعمال
+    r = P2.evaluate("async o=>{SS=o;SS.exp=0;try{await sbRefresh();return await sbq('/rest/v1/rpc/my_orgs',{m:'POST',b:{}})}catch(e){return 'ERR:'+(e.msg||'')}}", old)
+    t.ok('نافذة برمز قديم (فاتها التحديث) لا تجدّد به: تأخذ الجديد ولا تُخرج المستخدم', isinstance(r, list) and len(r) >= 1, r)
+    t.eq('Supabase لم يُلغِ الجلسة', sql("select count(*) from mock.rt where revoked"), 0)
+    r = O.evaluate("async()=>{SS.exp=0;try{await sbRefresh();return await sbq('/rest/v1/rpc/my_orgs',{m:'POST',b:{}})}catch(e){return 'ERR:'+(e.msg||'')}}")
+    t.ok('النافذة الأولى ما زالت داخلة', isinstance(r, list) and len(r) >= 1 and not vis(O, '#au_e'), r)
+    # رفض مؤقت من الخادم (429 كثرة طلبات): لا خروج
+    P2.route('**/auth/v1/token?grant_type=refresh_token', lambda rt: rt.fulfill(status=429, body='{"msg":"rate limit"}', headers={'Content-Type': 'application/json'}))
+    r = P2.evaluate("async()=>{SS.exp=0;try{await sbRefresh();return 'ok'}catch(e){return e.offline?'offline':'auth'}}")
+    t.ok('رفض مؤقت (429) لا يُخرج المستخدم', r == 'offline' and P2.evaluate('SS!==null') and not vis(P2, '#au_e'), r)
+    P2.unroute('**/auth/v1/token?grant_type=refresh_token')
+    # إلغاء حقيقي للجلسة: الخروج يبقى يعمل، والنوافذ الأخرى تتبعه
+    sql(f"update mock.rt set revoked=true where uid='{UID('o@x.com')}'")
+    P2.evaluate("(async()=>{SS.exp=0;try{await sbq('/rest/v1/rpc/my_orgs',{m:'POST',b:{}})}catch(e){if(e.auth)auLogin('in',e.msg)}})()"); P2.wait_for_timeout(1500)
+    t.ok('جلسة ملغاة فعلاً: شاشة الدخول «انتهت الجلسة»', vis(P2, '#au_e') and 'انتهت الجلسة' in au(P2))
+    O.wait_for_timeout(1500)
+    t.ok('النافذة الأخرى تتبعها لشاشة الدخول (لا تبقى بجلسة محذوفة)', vis(O, '#au_e'))
+    P2.close()
+
     t.ok('لا أخطاء JS', not errs, errs[:3])
     t.done()
 
