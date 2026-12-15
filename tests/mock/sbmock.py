@@ -33,8 +33,11 @@ def run(sql,uid=None,role='authenticated'):
 def b64(d): return base64.urlsafe_b64encode(json.dumps(d).encode()).decode().rstrip('=')
 def unb64(s):
     s+='='*(-len(s)%4); return json.loads(base64.urlsafe_b64decode(s))
-def session(uid,email):
-    return {'access_token':b64({'sub':uid,'email':email,'exp':time.time()+3600}),'refresh_token':'r.'+uid+'.'+uuid.uuid4().hex,'expires_in':3600,'token_type':'bearer','user':{'id':uid,'email':email}}
+REUSE=float(os.environ.get('MOCK_REUSE_S','10'))   # مثل Supabase: رمز التجديد يُستعمل مرة، والمستعمل يُقبل فقط خلال هذه المهلة
+def session(uid,email,family=None):
+    rt='r.'+uid+'.'+uuid.uuid4().hex
+    run("insert into mock.rt(token,uid,family) values (%s,%s,%s)"%(q(rt),q(uid),q(family or rt)),role=None)
+    return {'access_token':b64({'sub':uid,'email':email,'exp':time.time()+3600}),'refresh_token':rt,'expires_in':3600,'token_type':'bearer','user':{'id':uid,'email':email}}
 def filt(params):
     w=[]
     ops={'eq':'=','neq':'<>','gt':'>','gte':'>=','lt':'<','lte':'<='}
@@ -150,10 +153,17 @@ class H(BaseHTTPRequestHandler):
                 return self.out(200,session(r.split('\n')[0],em))
             if g=='refresh_token':
                 t=b.get('refresh_token') or ''
-                mm=re.match(r'r\.([0-9a-f-]{36})\.',t)
-                if not mm: return self.out(400,{'error':'invalid_grant','error_description':'Invalid Refresh Token','code':400})
-                em=run("select email from auth.users where id=%s"%q(mm.group(1)),role=None)
-                return self.out(200,session(mm.group(1),em))
+                bad=lambda: self.out(400,{'code':400,'error_code':'refresh_token_already_used','msg':'Invalid Refresh Token: Already Used'})
+                r=run("select uid||'|'||family||'|'||revoked||'|'||coalesce(extract(epoch from now()-used_at)::text,'') from mock.rt where token=%s"%q(t),role=None)
+                if not r: return self.out(400,{'code':400,'error_code':'refresh_token_not_found','msg':'Invalid Refresh Token: Refresh Token Not Found'})
+                uid,fam,rev,age=r.split('|')
+                if rev=='true': return bad()
+                if age and float(age)>REUSE:
+                    # استعمال رمز قديم خارج المهلة: Supabase يعتبره سرقة ويلغي الجلسة كلها
+                    run("update mock.rt set revoked=true where family=%s"%q(fam),role=None); return bad()
+                run("update mock.rt set used_at=coalesce(used_at,now()) where token=%s"%q(t),role=None)
+                em=run("select email from auth.users where id=%s"%q(uid),role=None)
+                return self.out(200,session(uid,em,fam))
         self.out(404,{'msg':'nope'})
     def who(self):
         a=self.headers.get('Authorization','')
@@ -222,6 +232,6 @@ class H(BaseHTTPRequestHandler):
         if m=='DELETE':
             run("delete from %s%s;"%(t,filt(params)),uid,role); return self.out(204)
 if __name__=='__main__':
-    subprocess.run(PSQL+['-c','create schema if not exists mock; create table if not exists mock.pw(uid uuid primary key, pw text)'])
+    subprocess.run(PSQL+['-c','create schema if not exists mock; create table if not exists mock.pw(uid uuid primary key, pw text); create table if not exists mock.rt(token text primary key, uid uuid, family text, used_at timestamptz, revoked boolean not null default false)'])
     print('mock on',PORT,flush=True)
     ThreadingHTTPServer(('127.0.0.1',PORT),H).serve_forever()
