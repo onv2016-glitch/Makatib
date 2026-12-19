@@ -167,19 +167,40 @@ def main(br):
     t.ok('ثغرة: المحاسب يكتب من الكونسول ← مرفوض', not r['ok'], r)
     t.ok('المحاسب يرى «سجل التدقيق» ولا يرى المستخدمين', C.evaluate("syCan('aud')&&!syCan('sus')"))
 
-    # ---------- 7) بدون اتصال: رقم مؤقت ثم تثبيته برقم نهائي ----------
-    O.evaluate("go('home')"); O.evaluate("localStorage.removeItem('mk_nos')")
+    # ---------- 7) الترقيم (v32): الرقم من الخادم فقط وبالترتيب؛ بدون اتصال «بدون رقم» ولا يُرسل ----------
+    O.evaluate("go('home')")
+    mx = lambda: int(sql(f"select max((rec->>'pi')::bigint) from stock where org_id='{ORG}'"))
+    m0 = mx()
+    inv_line(O, 'مورد أ', 'فلفل', 1, 1); synced(O)
+    inv_line(D, 'مورد أ', 'ليمون', 1, 1); synced(D)
+    inv_line(O, 'مورد أ', 'ثوم', 1, 1); synced(O)
+    seq = [int(sql(f"select rec->>'pi' from stock where rec->>'item'='{i}'")) for i in ('فلفل', 'ليمون', 'ثوم')]
+    t.ok('أرقام متتالية بين جهازين (لا قفزات): مالك، موظف، مالك', seq == [m0 + 1, m0 + 2, m0 + 3], [m0, seq])
+    v0 = int(sql(f"select max((rec->>'no')::bigint) from vouchers where org_id='{ORG}'"))
+    O.evaluate("(()=>{const v=mkV('مورد أ',5,'cash',iso(new Date()),'');save()})()"); synced(O)
+    t.eq('السند التالي بالترتيب', sql(f"select max((rec->>'no')::bigint) from vouchers where org_id='{ORG}'"), v0 + 1)
+    # بدون اتصال: يُحفظ ويدخل الرصيد، بلا رقم، ولا يُرسل ولا يُرفع
     O.context.set_offline(True)
     inv_line(O, 'مورد ب', 'جزر', 2, 3); O.wait_for_timeout(1200)
     tp = O.evaluate("S.stock.find(b=>b.item=='جزر').pi")
-    t.ok('بدون اتصال ونفاد الأرقام: رقم مؤقت سالب', tp < 0, tp)
-    t.ok('النص «مؤقت … – غير نهائي»', 'غير نهائي' in O.evaluate(f'pn({tp})'))
-    t.ok('لا يُرفع سطر برقم مؤقت', sql("select count(*) from stock where rec->>'item'='جزر'") == '0')
+    t.ok('بدون اتصال: الفاتورة محفوظة برقم داخلي سالب', tp < 0, tp)
+    t.ok('تظهر «بدون رقم (N)» لا رقماً', O.evaluate(f'pn({tp})').startswith('بدون رقم (') and 'م-' not in O.evaluate(f'pn({tp})'))
+    t.ok('رسالة الحفظ: تترقّم أول ما يرجع النت', 'يرجع النت' in O.inner_text('#t'), O.inner_text('#t'))
+    t.ok('تدخل رصيد المورد فوراً', O.evaluate("acc('مورد ب','0','9').LX.some(b=>b.item=='جزر')"))
+    t.ok('لا يُرفع سطر بلا رقم', sql("select count(*) from stock where rec->>'item'='جزر'") == '0')
+    O.evaluate(f'pdfStInv({tp},true)'); O.wait_for_timeout(300)
+    t.ok('PDF/واتساب بلا رقم ممنوع: «يترقّم أول ما يرجع النت»', 'بدون رقم بعد' in O.inner_text('#t') and O.evaluate('PB===null||!PB||!String(PB.name).includes("جزر")'), O.inner_text('#t'))
+    t.ok('أي مستند فيه «بدون رقم» لا يُرسل (كشف/يومية)', O.evaluate("(async()=>{PB=null;await makePdf('<b>'+pn(%d)+'</b>','x',true,'');return PB===null})()" % tp))
     O.context.set_offline(False); O.evaluate('syPull()'); O.wait_for_timeout(3500)
     fp = O.evaluate("S.stock.find(b=>b.item=='جزر').pi")
-    t.ok('عند الاتصال: تثبيت برقم نهائي موجب ورفعه', fp > 0 and sql("select rec->>'pi' from stock where rec->>'item'='جزر'") == str(fp), [fp, sql("select rec->>'pi' from stock where rec->>'item'='جزر'")])
-    allp = sql(f"select string_agg(rec->>'pi',',') from stock where org_id='{ORG}'").split(',')
-    t.ok('لا تكرار في أرقام الفواتير', len(allp) == len(set(allp)), allp)
+    t.ok('عند الاتصال: يأخذ الرقم التالي بالترتيب ويُرفع', fp == m0 + 4 and sql("select rec->>'pi' from stock where rec->>'item'='جزر'") == str(fp), [m0, fp])
+    # مع الاتصال: الإرسال بعد الحفظ مباشرة ينتظر الرقم ثم يكمل
+    tq = O.evaluate("(()=>{SY.quiet=1;S.sd={d:iso(new Date()),t:iso(new Date()),tm:'',off:'مورد ب',lines:[{item:'كراث',off:'مورد ب',q:1,b:2}]};saveStock2();SY.quiet=0;return S.stock.find(b=>b.item=='كراث').pi})()")
+    O.evaluate(f'pdfStInv({tq},true)'); O.wait_for_timeout(2500)
+    t.ok('مع الاتصال: زر الإرسال يرقّم الفاتورة أولاً ثم يكمل', tq < 0 and O.evaluate("S.stock.find(b=>b.item=='كراث').pi") == m0 + 5 and 'بدون رقم بعد' not in O.inner_text('#t'), [tq, O.evaluate("S.stock.find(b=>b.item=='كراث').pi"), O.inner_text('#t')])
+    synced(O)
+    allp = sql(f"select string_agg(distinct rec->>'pi',',') from stock where org_id='{ORG}'").split(',')
+    t.ok('لا تكرار ولا أرقام سالبة في الخادم', all(int(x) > 0 for x in allp) and sql(f"select count(*) from (select rec->>'pi' p, count(distinct created_by) c from stock where org_id='{ORG}' group by 1 having count(distinct rec->>'off')>1) z") == '0', allp)
 
     # ---------- 8) الاشتراك المنتهي: عرض وتصدير فقط ----------
     sql(f"update org_subs set ends=now()-interval '1 hour' where org_id='{ORG}'")

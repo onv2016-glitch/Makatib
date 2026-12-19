@@ -153,8 +153,10 @@ const f=n=>(Math.round(n*100)/100).toLocaleString('en-US'),M=n=>f(n)+' '+SARH;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const hj=d=>new Date(d+'T00:00:00').toLocaleDateString('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'});
 /* الأرقام المؤقتة (سالبة): تُعطى بدون اتصال بعد نفاد الأرقام المحجوزة من الخادم، وتُثبَّت تلقائياً عند الاتصال (مثل التاجر الحر v68) */
-const TMPW='غير نهائي',tmpTxt=n=>'مؤقت '+((-n)%100000)+' – '+TMPW,ni=n=>n<0?tmpTxt(n):n,TMPRE=/مؤقت \d+ – غير نهائي/,pn=p=>'م-'+ni(p);
-const vno=v=>'ص-'+(v.no<0?tmpTxt(v.no):String(v.no).padStart(3,'0'));
+/* مع الحساب (v32): رقم الفاتورة والسند يأتي من الخادم فقط وبالترتيب. قبل وصوله (لحظة بعد الحفظ، أو بدون اتصال) يكون للمستند رقم داخلي سالب
+   يظهر «بدون رقم (N)»، ولا يُرسل للمورد (PDF/واتساب) حتى يترقّم. بدون حساب (محلي): الترقيم المحلي كما كان. */
+const TMPW='تترقّم عند الاتصال',tmpTxt=n=>'بدون رقم ('+((-n)%100000)+')',ni=n=>n<0?tmpTxt(n):n,TMPRE=/بدون رقم \(\d+\)/,pn=p=>p<0?tmpTxt(p):'م-'+p;
+const vno=v=>v.no<0?tmpTxt(v.no):'ص-'+String(v.no).padStart(3,'0');
 function toast(m){const t=$('t');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',1800)}
 function ask(m,fn){const e=$('m');e.innerHTML=`<div class="card"><p>${m}</p><div class="row"><button class="alt" onclick="$('m').style.display='none'">إلغاء</button><button id="ok" style="background:var(--neg);color:#fff">تأكيد</button></div></div>`;e.style.display='flex';$('ok').onclick=()=>{e.style.display='none';fn()}}
 async function shareTxt(x){try{if(navigator.share){await navigator.share({text:x});return}}catch(e){if(e&&e.name=='AbortError')return}try{await navigator.clipboard.writeText(x);toast('تم النسخ ✓')}catch(e){toast('تعذر النسخ')}}
@@ -193,7 +195,7 @@ const SC=[
 const SEC_OF={ord:'ord',ordt:'ord',sti:'stk',sdy:'stk',off:'acc',vs:'vch',ob:'ob',log:'log',set:'set',sct:'set',sme:'set',sbk:'set',cfg:'set',sus:'set',ssub:'set',plt:'set',aud:'set'};
 /* عناوين شاشات الإعدادات (كل واحدة تُفتح من بطاقة في «الإعدادات») */
 const HT={cfg:'الإعدادات',sct:'الموردين',set:'الأصناف',sme:'بياناتي والمظهر',sbk:'النسخ الاحتياطي',sus:'المستخدمون',ssub:'الاشتراك',plt:'لوحة المنصة',aud:'سجل التدقيق'};
-let LSUB={},PV=[];const VER='2026-12-15 · 31';
+let LSUB={},PV=[];const VER='2026-12-19 · 32';
 let NVS=[],PBK=0,LEAVING=0;
 function go(t,nopush){if(!syCan(t)){toast('غير متاح لحسابك');t='home'}const t0=tab,sm=t0!=t&&SEC_OF[t0]&&SEC_OF[t0]==SEC_OF[t]&&SEC_OF[t]!='set';if(t!=tab&&!nopush&&!PBK&&!sm){NVS.push(tab);if(NVS.length>30)NVS.shift()}if(t!=tab){po=0;QS='';vp='';DYD=''}tab=t;sel=null;if(t!='sti')LS=null;const c=SEC_OF[t];if(c)LSUB[c]=t;render();try{if(!nopush){if(sm)history.replaceState({t},'');else history.pushState({t},'')}window.scrollTo(0,0)}catch(e){}}
 try{window.addEventListener('popstate',e=>{const t=e.state&&e.state.t||'home';if(LEAVING){LEAVING=0;go(t,1);return}if(t!=tab&&dirtyForm()){try{history.pushState({t:tab},'')}catch(x){}leaveAsk(()=>{LEAVING=1;history.back()});return}go(t,1)});history.replaceState({t:'home'},'')}catch(e){}
@@ -282,7 +284,7 @@ function saveStock2(){const D=S.sd;if(!D.lines.length)return;
  const td=iso(new Date()),base=D.tm?new Date(D.d+'T'+D.tm).getTime():(D.d==td?Date.now():new Date(D.d+'T12:00').getTime());if(isNaN(base))return toast('تأكد من التاريخ والوقت');
  const bt=Date.now(),P={},bs=[];let k=0;
  D.lines.forEach(r=>{if(!P[r.off])P[r.off]={pi:takeNo('p'),off:r.off,tot:0};const g=P[r.off];g.tot+=r.q*r.b;const b={id:uid(),no:S.n.d++,d:D.d,t:base,item:r.item,off:r.off,q:r.q,b:r.b,pi:g.pi,bt,x:0};if(SY.on)b.u=SY.uid;if(r.pp)b.pp=1;if(r.pq)b.pq=1;S.stock.push(b);bs.push(b);if(!S.offs.includes(r.off))S.offs.push(r.off)});
- S.sd={d:D.d,t:D.t,tm:'',off:'',lines:[]};Object.values(P).forEach(g=>lg('add','فاتورة استلام م-'+ni(g.pi)+' · '+g.off+' · '+f(g.tot)+' ر.س'));LS={bt,d:D.d,bs,pis:Object.values(P)};save();render();toast('تم حفظ فاتورة الاستلام ('+bs.length+' صنف)')}
+ S.sd={d:D.d,t:D.t,tm:'',off:'',lines:[]};Object.values(P).forEach(g=>lg('add','فاتورة استلام '+pn(g.pi)+' · '+g.off+' · '+f(g.tot)+' ر.س'));LS={bt,d:D.d,bs,pis:Object.values(P)};save();render();toast('تم حفظ فاتورة الاستلام ('+bs.length+' صنف)'+(SY.on&&(SY.off||navigator.onLine===false)?' — تترقّم أول ما يرجع النت':''))}
 let DYD='';
 const dyG=d=>{const P={};S.stock.filter(b=>b.pi&&!b.x&&b.d==d).forEach(b=>{const g=P[b.pi]=P[b.pi]||{pi:b.pi,off:b.off,L:[],tot:0};g.L.push(b);g.tot=rd(g.tot+b.q*b.b)});return Object.values(P).sort((a,b)=>a.pi-b.pi)};
 function vDay(){const q=nz(QS);
@@ -300,7 +302,11 @@ function pdfDay(d,direct){const x=dayDoc(d);if(x)makePdf(x.html,x.name,direct,x.
 function stDoc(pi){const L=S.stock.filter(b=>b.pi==pi&&!b.x);if(!L.length){toast('لا توجد أصناف');return null}const o=L[0].off,d=L[0].d,tot=L.reduce((a,b)=>a+b.q*b.b,0),rem=acc(o,'0',d).rem,nb=noBal();
  return{name:'stock-purchase-'+pi+'-'+o,cap:`فاتورة مشتريات ${pn(pi)} - ${o}\nالتاريخ: ${d}\nإجمالي الفاتورة: ${f(tot)} ريال`+(nb?'':`\nإجمالي المتبقي لكم: ${f(rem)} ريال`)+(S.me.name?`\nحرر بواسطة: ${S.me.name}${S.me.ph?' '+S.me.ph:''}`:''),
  html:mkDoc('فاتورة استلام',pn(pi),d,tbl(['م','الصنف','العدد','السعر '+SARH,'المبلغ '+SARH],L.map((b,i)=>[i+1,esc(b.item),b.pq&&!b.q?'لم يصل':f(b.q)+(b.pq?' (غير نهائي)':''),b.pp?'لم يصل':f(b.b),b.pp||(b.pq&&!b.q)?'—':f(b.q*b.b)]))+'',null,{tm:L[0].bt,note:L.some(b=>b.pp||b.pq)?'الأسطر المكتوب فيها «لم يصل» أو «غير نهائي» لم يكتمل سعرها أو عددها، ولا يشمل الإجمالي إلا ما اكتمل.':'',party:[['المورد',esc(o)]],meta:nb?[]:[['رصيد سابق',f(rd(rem-tot))]],tot:nb?[['إجمالي الفاتورة',M(tot),1]]:[['إجمالي الفاتورة',M(tot)],['إجمالي المتبقي لكم',M(rem),1]],words:tot})}}
-function pdfStInv(pi,direct){const d=stDoc(pi);if(d)makePdf(d.html,d.name,direct,d.cap)}
+const NOTMP='المستند بدون رقم بعد: يترقّم أول ما يرجع النت، ثم أرسله';
+// مستند بلا رقم (رقم داخلي سالب): مع الاتصال نطلب رقمه من الخادم الآن ثم نكمل، وبدونه لا يُرسل
+async function tmpNum(k,t){if(!(t<0))return t;if(!SY.on||SY.off||navigator.onLine===false){toast(NOTMP);return 0}toast('جاري ترقيم المستند...');
+ for(let i=0;i<20&&SY.busy;i++)await new Promise(r=>setTimeout(r,250));try{await syFix()}catch(e){}const v=+((poolGet().map||{})[k]||{})[t];if(v>0)return v;toast(NOTMP);return 0}
+async function pdfStInv(pi,direct){pi=await tmpNum('p',pi);if(!pi)return;const d=stDoc(pi);if(d)makePdf(d.html,d.name,direct,d.cap)}
 const num=id=>parseFloat(nrm($(id).value));
 /* الرصيد الافتتاحي */
 
@@ -363,10 +369,10 @@ function ivSave(){if(!IVE)return;const{pi}=IVE,R=ivRows(pi);if(!R.length)return;
   const bt=Date.now(),base=d==iso(new Date())?bt:new Date(d+'T12:00').getTime();
   NL.forEach(o=>{if(!S.items.some(z=>z.n==o.item))S.items.push({n:o.item,p:0,b:''});const b={id:uid(),no:S.n.d++,d,t:isNaN(base)?bt:base,item:o.item,off:nn,q:o.q,b:o.b,pi,bt,x:0};if(SY.on)b.u=SY.uid;if(o.pp)b.pp=1;S.stock.push(b);ch.push('إضافة '+o.item+' '+f(o.q)+' × '+(o.pp?'لم يصل':f(o.b)))});
   if(!S.offs.includes(nn))S.offs.push(nn);
-  lg('edit','تعديل فاتورة استلام م-'+ni(pi)+' · '+(ch.join(' | ')||'بدون تغيير'));save();IVE=null;$('m').style.display='none';render();toast('تم تعديل الفاتورة ✓')};
+  lg('edit','تعديل فاتورة استلام '+pn(pi)+' · '+(ch.join(' | ')||'بدون تغيير'));save();IVE=null;$('m').style.display='none';render();toast('تم تعديل الفاتورة ✓')};
  if(w.length)return ask(w.join('<br>')+'<br>متابعة؟',go);go()}
 function ivCancel(){if(!IVE)return;const{pi}=IVE,R=ivRows(pi);if(!R.length)return;if(!ivCan(pi))return ivNo();const tot=rd(R.reduce((a,b)=>a+b.q*b.b,0));
- ask(`إلغاء فاتورة الاستلام ${pn(pi)} كاملة (${esc(R[0].off)} · ${M(tot)})؟<br>تبقى في السجل كملغاة ولا تُحسب في رصيد المورد.`,()=>{R.forEach(b=>b.x=1);lg('cancel','إلغاء فاتورة استلام م-'+ni(pi)+' · '+R[0].off+' · '+f(tot)+' ر.س');save();IVE=null;render();toast('تم إلغاء الفاتورة')})}
+ ask(`إلغاء فاتورة الاستلام ${pn(pi)} كاملة (${esc(R[0].off)} · ${M(tot)})؟<br>تبقى في السجل كملغاة ولا تُحسب في رصيد المورد.`,()=>{R.forEach(b=>b.x=1);lg('cancel','إلغاء فاتورة استلام '+pn(pi)+' · '+R[0].off+' · '+f(tot)+' ر.س');save();IVE=null;render();toast('تم إلغاء الفاتورة')})}
 
 /* ===== تنبيه الأسطر غير المكتملة (سعر لم يصل / عدد غير نهائي) ===== */
 const pendB=()=>S.stock.filter(b=>!b.x&&(b.pp||b.pq));
@@ -575,13 +581,13 @@ async function buildPdf(html){PV=[];toast('جاري تجهيز PDF...');
   var out=pdf.output('blob')}catch(e){toast('تعذر إنشاء PDF');return null}finally{h.remove()}
  return out}
 const fst=n=>{const a=new Date();return n+'-'+iso(a)+'_'+a.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}).replace(':','-')};
-async function makePdf(html,name,direct,cap){const blob=await buildPdf(html);if(!blob)return;PB={blob,name:fst(name),ext:'pdf',cap};if(direct&&await shareNow())return;pdfModal()}
+async function makePdf(html,name,direct,cap){if(TMPRE.test(html)||TMPRE.test(cap||'')){if(SY.on&&!SY.off)setTimeout(syMark,0);return toast(NOTMP)}const blob=await buildPdf(html);if(!blob)return;PB={blob,name:fst(name),ext:'pdf',cap};if(direct&&await shareNow())return;pdfModal()}
 async function shareNow(){const x=PB.ext||'pdf',fl=new File([PB.blob],PB.name+'.'+x,{type:MT[x]});try{if(navigator.canShare&&navigator.canShare({files:[fl]})){await navigator.share({files:[fl],text:PB.cap||''});return true}}catch(e){if(e&&e.name=='AbortError')return true}return false}
 function pdfModal(){
  const e=$('m'),pv=(PB.ext||'pdf')=='pdf'&&PV.length;e.innerHTML='<div class="card" style="max-width:520px;text-align:center">'+(pv?'<b>معاينة المستند</b>':'<p>الملف جاهز ✓</p>')+'<div class="row"><button onclick="pdfShare()">📤 واتساب / مشاركة</button><button class="alt" onclick="pdfSave()">⬇ حفظ في الجوال</button></div>'+(pv?PV.map(u=>'<img src="'+u+'" alt="" style="width:100%;border:1px solid var(--bd);border-radius:6px;margin-top:10px;background:#fff">').join(''):'')+'<button class="alt" onclick="$(\'m\').style.display=\'none\'">إغلاق</button></div>';e.style.display='flex';e.scrollTop=0}
 async function pdfShare(){if(!(await shareNow()))pdfSave()}
 function pdfSave(){const a=document.createElement('a');a.href=URL.createObjectURL(PB.blob);a.download=PB.name+'.'+(PB.ext||'pdf');document.body.appendChild(a);a.click();a.remove();toast('تم الحفظ ✓')}
-function pdfV(id){const v=S.vch.find(x=>x.id==id);if(!v)return;
+async function pdfV(id){let v=S.vch.find(x=>x.id==id);if(!v)return;if(v.no<0){if(!(await tmpNum('s',v.no)))return;v=S.vch.find(x=>x.id==id);if(!v||v.no<0)return}
  makePdf(mkDoc('سند صرف',vno(v),v.d,`<div style="font-size:16px;padding:6px 0">تم صرف مبلغ <b>${M(v.a)}</b> للمورد <b>${esc(v.w)}</b></div>`,{name:v.by,ph:v.ph},{tm:v.id,sig:1,note:esc(v.note||''),party:[['المورد',esc(v.w)]],meta:[['طريقة الدفع',v.m=='bank'?'بنك':'كاش']].concat(v.ref?[['المرجع',esc(v.ref)]]:[]),tot:[['المبلغ المصروف',M(v.a)],['المتبقي له',M(v.r),1]],words:v.a}),vno(v))}
 function pdfStD(){const[a,z]=RNG(),c=acc(sel,a,z),rows=c.LX.filter(r=>!r.x).map(r=>[r.d,pn(r.pi),esc(r.item),r.pq&&!r.q?'لم يصل':f(r.q),r.pp?'لم يصل':f(r.b),f(r.q*r.b)]).concat(c.PX.filter(v=>!v.x).map(v=>[v.d,vno(v),'مدفوع','','',f(v.a)]));
  makePdf(mkDoc('كشف حساب','',iso(new Date()),tbl(['التاريخ','رقم','الصنف','العدد','السعر '+SARH,'المبلغ '+SARH],rows),null,{party:[['المورد',esc(sel)]],meta:[['الفترة',a+' إلى '+z]],tot:[['الرصيد السابق',f(c.open)],['فواتير الفترة',f(c.bill)],['المدفوع',f(c.paid)],['المتبقي',M(c.rem),1]]}),'statement-'+sel)}
@@ -798,8 +804,9 @@ const OPTR=()=>SY.role=='dallal'?OPT.filter(([t])=>t=='stock'||t=='orders'):OPT;
 const oget=p=>S[p],oset=(p,v)=>{S[p]=v};
 const DRK=[['sd','sd']];
 /* ---------- الترقيم الموحّد ----------
- p فاتورة استلام (م-) · s سند دفع (ص-). كل جهاز يحجز من الخادم 10 أرقام ويصرف منها حتى بدون اتصال (الفجوات مقبولة).
- عند نفادها بدون اتصال: رقم مؤقت سالب «مؤقت N – غير نهائي» لا يُرفع قبل أن يُثبَّت برقم نهائي (fix_temp_nos).
+ p فاتورة استلام (م-) · s سند دفع (ص-). v32: كل مستند يُحفظ برقم داخلي سالب «بدون رقم (N)»، وعند الرفع يعطيه الخادم الرقم التالي
+ بالترتيب (fix_temp_nos) قبل أن يُرفع، فالأرقام متتالية مهما تعددت الأجهزة. بدون اتصال يبقى بلا رقم ولا يُرسل للمورد حتى يترقّم.
+ (حتى v31 كان كل جهاز يحجز 10 أرقام مسبقاً فتقفز الأرقام بين الأجهزة؛ poolGet بقيت للرقم الداخلي وخريطة التثبيت فقط.)
  بدون حساب (SY.on=false): الترقيم المحلي كما كان. رقم السطر الداخلي d لا يظهر في أي مستند فيبقى محلياً. */
 const PKEY='mk_nos',NBLK=10,NKR=()=>SY.role=='owner'?['p','s']:['p'];
 function poolGet(){let P=null;try{P=JSON.parse(localStorage.getItem(PKEY))}catch(e){}if(!P||typeof P!='object')P={};
@@ -810,23 +817,16 @@ function poolPut(P){try{localStorage.setItem(PKEY,JSON.stringify(P))}catch(e){}}
 const poolLeft=(P,k)=>(P.p[k]||[]).reduce((s,r)=>s+Math.max(0,r[1]-r[0]+1),0);
 const syMiss=e=>!!e&&(e.code=='PGRST202'||e.code=='42883'||e.st==404);
 function takeNo(k){if(!SY.on||SY.role=='accountant')return S.n[k]++;
- const P=poolGet(),a=P.p[k]=(P.p[k]||[]).filter(r=>r[0]<=r[1]);let v;
- if(a.length){v=a[0][0]++;S.n[k]=Math.max(S.n[k]||1,v+1)}
- else{if(P.seq>=99999){P.dev=1+Math.floor(Math.random()*8e10);P.seq=0}v=-(P.dev*100000+(++P.seq))}
- poolPut(P);setTimeout(syFill,0);return v}
-let FILL=null;
-function syFill(){if(!SY.on||SY.role=='accountant'||SY.off||SY.exp||!SY.org)return Promise.resolve();if(FILL)return FILL;
- FILL=Promise.resolve().then(async()=>{try{for(const k of NKR()){if(poolLeft(poolGet(),k)>=4)continue;
-   const last=+(await sbq('/rest/v1/rpc/reserve_nos',{m:'POST',b:{o:SY.org,k,n:NBLK,fl:Math.max(0,(S.n[k]||1)-1)}}));
-   if(!(last>0))continue;const P=poolGet();(P.p[k]=P.p[k]||[]).push([last-NBLK+1,last]);poolPut(P)}}
-  catch(e){}}).finally(()=>{FILL=null});return FILL}
+ const P=poolGet();if(P.seq>=99999){P.dev=1+Math.floor(Math.random()*8e10);P.seq=0}const v=-(P.dev*100000+(++P.seq));poolPut(P);return v}
+// v32: لا حجز مسبق لأرقام (كان 10 لكل جهاز فتقفز الأرقام بين الأجهزة). باقية فارغة لأن أماكن أخرى تستدعيها
+function syFill(){return Promise.resolve()}
 // أين قد يوجد رقم مؤقت: [مسار S، الحقل، نوع الترقيم]
 const TF=[['stock','pi','p'],['vch','no','s'],['vch','pi','p']];
 const TMPF={stock:['pi'],vouchers:['no','pi']},hasTmp=(t,r)=>!!TMPF[t]&&TMPF[t].some(f=>r[f]<0);
 function tmpScan(){const T={};TF.forEach(([p,f,k])=>(oget(p)||[]).forEach(r=>{if(r&&r[f]<0)(T[k]=T[k]||new Set).add(+r[f])}));return T}
 function tmpApply(M){let c=0;const rp=(o,f,k)=>{if(o&&o[f]<0&&M[k]&&M[k][o[f]]!=null){o[f]=M[k][o[f]];c++}};
  TF.forEach(([p,f,k])=>(oget(p)||[]).forEach(r=>rp(r,f,k)));
- const tx=[];['p','s'].forEach(k=>Object.keys(M[k]||{}).forEach(t=>tx.push([tmpTxt(+t),String(M[k][t])])));
+ const tx=[];['p','s'].forEach(k=>Object.keys(M[k]||{}).forEach(t=>tx.push([tmpTxt(+t),k=='p'?'م-'+M[k][t]:'ص-'+String(M[k][t]).padStart(3,'0')])));
  S.vch.forEach(v=>{if(v&&v.note&&TMPRE.test(v.note))tx.forEach(([a,b])=>{if(v.note.includes(a)){v.note=v.note.split(a).join(b);c++}})});
  if(LS&&LS.pis)LS.pis.forEach(x=>rp(x,'pi','p'));if(PNW&&PNW.lk)rp(PNW.lk,'pi','p');
  return c}
