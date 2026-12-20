@@ -2,7 +2,7 @@
 import json, re
 from lib import *
 
-SCREENS = ['home', 'ord', 'ordt', 'sti', 'sdy', 'vs', 'off', 'ob', 'log', 'fnd', 'cfg', 'set', 'sct', 'sme', 'sbk']
+SCREENS = ['home', 'h_ord', 'h_stk', 'ord', 'ordt', 'sti', 'sdy', 'vs', 'off', 'ob', 'log', 'fnd', 'cfg', 'set', 'sct', 'sme', 'sbk']
 
 def seed(pg):
     pg.evaluate('''()=>{const P=['مورد بإسم طويل جداً جداً للتجربة على الشاشات الصغيرة','مورد 2'];
@@ -52,6 +52,37 @@ def main(br):
     t.ok('لا «المكاتب/مكتب» في النصوص', not re.search('مكاتب|مكتب|دلال', html + json.dumps(man, ensure_ascii=False)))
     t.ok('عنوان الرئيسية', 'حسبة الموردين' in pg.evaluate('()=>{go("home");return $("hd").innerText}'))
     go(pg, 'vs'); tt = pg.evaluate('()=>$("hd").innerText+" | "+$("app").innerText'); t.ok('عنوان شاشة السند «سند دفع للمورد» ولا «قبض»', 'سند دفع للمورد' in tt and 'القبض' not in tt and 'العميل' not in tt, tt[:120])
+    # ---------- المرحلة 8: الترويسة والقوائم والتثبيت والدعم (التاجر الحر v80–v82) ----------
+    pg = page(br); seed(pg); go(pg, 'home')
+    t.ok('الترويسة: الإعدادات والتحديث يساراً والبحث يميناً', pg.is_visible('#h_set') and pg.is_visible('#h_rf') and pg.is_visible('#h_fnd'))
+    t.ok('شريط البحث في الرئيسية يفتح البحث', pg.is_visible('#h_srch') and (pg.click('#h_srch') or pg.evaluate('tab')) == 'fnd')
+    go(pg, 'home'); t.ok('حقوق «عين للبرمجيات» أسفل الرئيسية', 'عين للبرمجيات' in pg.inner_text('#app'))
+    pg.click('.tl[data-sec="stk"]'); pg.wait_for_timeout(100)
+    t.ok('بلاطة فواتير الاستلام تفتح قائمتها', pg.evaluate('tab') == 'h_stk' and pg.evaluate("[...document.querySelectorAll('#hub_stk .hrow')].map(b=>b.dataset.k)") == ['sti', 'sdy'])
+    pg.click('#hub_stk .hrow[data-k="sti"]'); pg.wait_for_timeout(100)
+    t.ok('«إضافة فاتورة» تفتح الفاتورة، وزر «→ فواتير الاستلام» للرجوع', pg.evaluate('tab') == 'sti' and pg.is_visible('#nback') and 'فواتير الاستلام' in pg.inner_text('#nback'))
+    pg.click('#nback'); pg.wait_for_timeout(100); t.ok('الرجوع للقائمة', pg.evaluate('tab') == 'h_stk')
+    go(pg, 'h_ord'); pg.click('#hub_ord .hrow[data-k="ordn"]'); pg.wait_for_timeout(150)
+    t.ok('«إضافة طلب» يفتح نموذج الطلب مباشرة', pg.evaluate('tab') == 'ord' and pg.evaluate('!!OD.ed'))
+    pg.evaluate("OD.ed=null;go('home')")
+    # التحديث: بلا اتصال، وعلى آخر نسخة
+    pg.context.set_offline(True); pg.click('#h_rf'); pg.wait_for_timeout(300)
+    t.ok('التحديث بدون اتصال: رسالة واضحة بلا إعادة تحميل', 'لا يوجد اتصال' in pg.inner_text('#t'))
+    pg.context.set_offline(False); pg.evaluate('window.__nr=1'); pg.click('#h_rf'); pg.wait_for_timeout(1500)
+    t.ok('التحديث على نفس النسخة: «أنت على آخر نسخة» ولا إعادة تحميل', 'آخر نسخة' in pg.inner_text('#t') and pg.evaluate('window.__nr') == 1, pg.inner_text('#t'))
+    # التثبيت: ورقة من الأسفل بعد beforeinstallprompt، و«لاحقاً» تسكتها
+    pg.evaluate("(()=>{const e=new Event('beforeinstallprompt');e.prompt=()=>{window.__ip=1};e.userChoice=Promise.resolve({outcome:'accepted'});dispatchEvent(e);go('home')})()"); pg.wait_for_timeout(1600)
+    t.ok('ورقة «تثبيت التطبيق» تظهر على الرئيسية', pg.is_visible('#inst') and pg.is_visible('#inst_go'))
+    pg.click('#inst_later'); t.ok('«لاحقاً» تخفيها وتسكتها', not pg.is_visible('#inst') and pg.evaluate("!!localStorage.getItem('mk_inst_snz')"))
+    go(pg, 'cfg'); t.ok('الإعدادات: «تثبيت التطبيق» و«تواصل معنا»', pg.is_visible('#cfg_inst') and pg.is_visible('#ct_wa'))
+    href = pg.get_attribute('#ct_wa', 'href')
+    t.ok('رابط الدعم: واتساب برسالة فيها النسخة فقط (لا إيميل)', href.startswith('https://wa.me/') and 'حسبة' in __import__('urllib.parse').parse.unquote(href) and '@' not in __import__('urllib.parse').parse.unquote(href))
+    pg.click('#cfg_inst'); pg.click('#inst_go'); pg.wait_for_timeout(300)
+    t.ok('زر التثبيت يستدعي نافذة المتصفح', pg.evaluate('window.__ip') == 1)
+    for w in (390, 360):
+        pg.set_viewport_size({'width': w, 'height': 800})
+        for k in ('home', 'h_ord', 'h_stk', 'cfg'):
+            go(pg, k); o = overflow(pg); t.ok(f'{w} {k}: بلا تجاوز والترويسة سطر واحد أو اثنان', o['page'] <= 0 and pg.evaluate("$('hd').offsetHeight") <= 110, [o, pg.evaluate("$('hd').offsetHeight")])
     t.done()
 
 run(main)

@@ -163,6 +163,12 @@ def main(br):
     au_t = O.inner_text('#aud_l')
     t.ok('سجل التدقيق: إضافة فاتورة الموظف باسمه', 'فاتورة استلام' in au_t and 'نادر' in au_t, au_t[:200])
 
+    # الطلبات v77: «مسح الكل» = أرشفة تتزامن (ar داخل السجل وx=false في الخادم) وتصل للجهاز الآخر
+    O.evaluate("(()=>{const ar={t:Date.now(),d:rToday(),u:whoNm()};ordLive().forEach(o=>o.ar=Object.assign({},ar));save()})()"); synced(O)
+    t.ok('الأرشفة في الخادم: ar موجود وx=false', sql(f"select count(*) from orders where org_id='{ORG}' and rec ? 'ar' and not x") == '1')
+    D.evaluate('syPull()'); D.wait_for_timeout(2500)
+    t.ok('الجهاز الآخر: الطلب في «طلباتك السابقة» لا في الحالية', D.evaluate('ordLive().length') == 0 and D.evaluate('ordArch().length') == 1)
+
     # ---------- 6) المحاسب: قراءة وتصدير فقط ----------
     C = page(br, errs=errs, sb=SB); login(C, 'c@x.com', 'Temp5678y'); newpw(C, 'Newpass77'); C.click('#inv_ok0'); C.wait_for_timeout(2500)
     t.ok('المحاسب دخل', C.evaluate('SY.role') == 'accountant')
