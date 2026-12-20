@@ -130,6 +130,14 @@ def main(br):
     pis = sql(f"select string_agg(rec->>'pi',',' order by created_at) from stock where org_id='{ORG}'")
     t.ok('فاتورة الموظف برقم موحّد جديد (لا تكرار)', len(set(pis.split(','))) == 2, pis)
     t.ok('فاتورة الموظف مسجّلة باسمه في الخادم', sql(f"select created_by from stock where rec->>'item'='بصل'") == UID('d@x.com'))
+    # «بواسطة»: اسم من أدخل الفاتورة تحتها وفي القائمة
+    t.ok('السطر يحفظ اسم من أدخله (by)', sql("select rec->>'by' from stock where rec->>'item'='بصل'") == 'نادر')
+    t.ok('PDF الفاتورة: «بواسطة: نادر» في أسفلها', D.evaluate("(()=>{const d=stDoc(S.stock.find(b=>b.item=='بصل').pi);return d.html.includes('بواسطة: نادر')&&d.cap.includes('بواسطة: نادر')})()"))
+    D.evaluate("STV='p';render()"); t.ok('قائمة الفواتير: «بواسطة نادر»', 'بواسطة نادر' in D.inner_text('#app'))
+    O.evaluate('syPull()'); O.wait_for_timeout(2500); O.evaluate("go('sti');STV='p';render()")
+    t.ok('المالك يرى «بواسطة نادر» تحت فاتورة الموظف', 'بواسطة نادر' in O.inner_text('#app'))
+    t.ok('فاتورة المالك «بواسطة غيث»', O.evaluate("(()=>{const d=stDoc(S.stock.find(b=>b.item=='طماط').pi);return d.html.includes('بواسطة: غيث')})()"))
+    O.evaluate("go('home')")
     t.ok('فاتورة الموظف (PDF) بلا «رصيد سابق» ولا «المتبقي»', D.evaluate("(()=>{const p=S.stock.find(b=>b.item=='بصل').pi,d=stDoc(p);return !/رصيد سابق|المتبقي/.test(d.html+d.cap)})()"))
     t.ok('لا زر «دفعت الآن» للموظف بعد الحفظ', 'دفعت الآن' not in D.inner_text('#app'))
     own = D.evaluate("S.stock.find(b=>b.item=='بصل').pi"); opi = D.evaluate("S.stock.find(b=>b.item=='طماط').pi")
@@ -249,6 +257,9 @@ def main(br):
     sql(f"update orgs set name='{XSS}' where id='{ORG}'"); sql(f"update members set display_name='{XSS}' where user_id='{UID('d@x.com')}'")
     O.evaluate("go('sus')"); O.wait_for_timeout(1200); O.evaluate('syMenu()'); O.wait_for_timeout(300)
     D.evaluate('syAfterLogin()'); D.wait_for_timeout(2000); D.evaluate('syMenu()'); D.wait_for_timeout(300)
+    D.evaluate(f"(()=>{{SY.name={XSS!r};go('sti')}})()"); inv_line(D, 'مورد أ', 'نعناع', 1, 1); D.evaluate("STV='p';render()"); D.wait_for_timeout(200)
+    D.evaluate("(()=>{const p=S.stock.find(b=>b.item=='نعناع').pi;const d=stDoc(p);const x=document.createElement('div');x.innerHTML=d.html;document.body.appendChild(x);x.remove()})()"); D.wait_for_timeout(200)
+    t.ok('XSS في الاسم تحت الفاتورة (القائمة وPDF) لا يُنفَّذ', not D.evaluate('window.__x') and D.evaluate("$('app').innerHTML.includes('&lt;img')"))
     t.ok('XSS في اسم المنشأة واسم المستخدم لا يُنفَّذ', not O.evaluate('window.__x') and not D.evaluate('window.__x'))
 
     # ---------- 11) خروج الموظف يمسح بيانات المنشأة من جهازه ----------
