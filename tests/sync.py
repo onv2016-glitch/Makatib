@@ -111,7 +111,7 @@ def main(br):
     home = D.inner_text('#app')
     t.ok('الموظف لا يرى الأرصدة في الرئيسية', 'المتبقي' not in home and 'دفعتَ' not in home, home[:200])
     tiles = D.evaluate("[...document.querySelectorAll('.hg .tl')].map(b=>b.innerText.trim())")
-    t.ok('أيقونات الموظف: الطلبات وفواتير الاستلام والإعدادات فقط', tiles == ['الطلبات', 'فواتير الاستلام', 'الإعدادات'], tiles)
+    t.ok('أيقونات الموظف: الطلبات وفواتير الاستلام فقط (الإعدادات من زر الترس)', tiles == ['الطلبات', 'فواتير الاستلام'] and vis(D, '#h_set'), tiles)
     for k in ['vs', 'off', 'ob', 'log', 'fnd', 'sus', 'sct', 'sbk', 'aud']:
         D.evaluate(f"go('{k}')"); t.ok(f'الموظف لا يفتح {k}', D.evaluate('tab') == 'home')
     t.ok('لا زر بحث للموظف', D.locator('#hd [aria-label="بحث"]').count() == 0)
