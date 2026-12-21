@@ -55,6 +55,9 @@ def main(br):
     # ---------- المرحلة 8: الترويسة والقوائم والتثبيت والدعم (التاجر الحر v80–v82) ----------
     pg = page(br); seed(pg); go(pg, 'home')
     t.ok('الترويسة: الإعدادات والتحديث يساراً والبحث يميناً', pg.is_visible('#h_set') and pg.is_visible('#h_rf') and pg.is_visible('#h_fnd'))
+    t.ok('الإعدادات ليست بطاقة في الرئيسية (زر الترس فقط)', pg.evaluate("go('home',1);!document.querySelector('.tl[data-sec=\"set\"]')&&document.querySelectorAll('.hg .tl').length==6"))
+    pg.click('#h_set'); pg.wait_for_timeout(150)
+    t.ok('زر الترس يفتح الإعدادات', pg.evaluate("tab") == 'cfg'); pg.evaluate("go('home',1)")
     t.ok('شريط البحث في الرئيسية يفتح البحث', pg.is_visible('#h_srch') and (pg.click('#h_srch') or pg.evaluate('tab')) == 'fnd')
     go(pg, 'home'); t.ok('حقوق «عين للبرمجيات» أسفل الرئيسية', 'عين للبرمجيات' in pg.inner_text('#app'))
     pg.click('.tl[data-sec="stk"]'); pg.wait_for_timeout(100)
