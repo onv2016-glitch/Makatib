@@ -99,3 +99,10 @@ def run(fn):
         br = launch(p)
         try: fn(br)
         finally: br.close()
+
+def set_off(pg, off):
+    """مورد السطر في فاتورة الاستلام: الخانة مخفية إن كان مورد الفاتورة معروفاً (v80)، ونضغط «مورد مختلف» إن اختلف"""
+    if not pg.is_visible('#off'):
+        if pg.evaluate('S.sd.off') == off: return
+        pg.click('#st_ofb')
+    pg.fill('#off', off)

@@ -2,7 +2,7 @@
 from lib import *
 
 def add_line(pg, off, item, q, b):
-    pg.fill('#off', off); pg.fill('#item', item); pg.fill('#q', str(q)); pg.fill('#b', str(b))
+    set_off(pg, off); pg.fill('#item', item); pg.fill('#q', str(q)); pg.fill('#b', str(b))
     pg.evaluate('hideSug()'); pg.click('button.pl.add'); pg.wait_for_timeout(80)
     okm(pg, False)   # مورد جديد غير موجود في القائمة
 
@@ -26,7 +26,7 @@ def main(br):
     go(pg, 'sti')
     add_line(pg, 'مورد أ', 'طماط كبير', 10, 25)
     add_line(pg, 'مورد ب', 'خيار', 4, 12.5)
-    pg.fill('#off', 'مورد أ'); pg.fill('#item', 'كوسه'); pg.fill('#q', '3'); pg.fill('#b', ''); pg.evaluate('hideSug()'); pg.click('button.pl.add'); pg.wait_for_timeout(80)
+    set_off(pg, 'مورد أ'); pg.fill('#item', 'كوسه'); pg.fill('#q', '3'); pg.fill('#b', ''); pg.evaluate('hideSug()'); pg.click('button.pl.add'); pg.wait_for_timeout(80)
     s = S(pg); t.eq('3 أسطر في المسودة', len(s['sd']['lines']), 3); t.ok('السطر الثالث سعره لم يصل', s['sd']['lines'][2].get('pp') == 1)
     save_inv(pg); s = S(pg)
     t.eq('3 دفعات محفوظة', len(s['stock']), 3)
