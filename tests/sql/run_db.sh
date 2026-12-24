@@ -26,7 +26,16 @@ $PS -d template1 -c "drop database if exists $D4" -c "create database $D4" >/dev
 for f in tests/sql/prelude.sql db/supabase_patch_v29.sql db/supabase_patch_v30.sql; do
   $PS -d $D4 -f $f >/dev/null 2>&1 || { echo "تعذر تثبيت v30 من الصفر ($f)"; BAD3=$((BAD3+1)); break; }
 done
-OK=$((OK+OK3)); BAD=$((BAD+BAD3))
-echo "قاعدة البيانات: $OK ناجح، $BAD فاشل (v29 + v30)"
+# v31: حماية التنظيف + db/clean_v31.sql + الاسترجاع
+D5=${DB}_v31; OK5=0; BAD5=1
+$PS -d template1 -c "drop database if exists $D5" -c "create database $D5" >/dev/null 2>&1 || { echo "تعذر إنشاء $D5"; exit 1; }
+for f in tests/sql/prelude.sql db/supabase_patch_v29.sql db/supabase_patch_v30.sql db/supabase_patch_v31.sql db/supabase_patch_v31.sql; do
+  $PS -d $D5 -f $f >/dev/null 2>/tmp/mk_sqltest31.err || { echo "تعذر تطبيق $f على $D5"; grep -m3 ERROR /tmp/mk_sqltest31.err; exit 1; }
+done
+$PS -d $D5 -At -f tests/sql/tests_v31.sql >/dev/null 2>/tmp/mk_sqltest31.err || { echo "تعذر تشغيل tests_v31.sql"; grep -m3 ERROR /tmp/mk_sqltest31.err; exit 1; }
+$PS -d $D5 -At -F ' | ' -c "select '✗ v31: ' || name, info from t.res where not ok order by n"
+read -r OK5 BAD5 < <($PS -d $D5 -At -F ' ' -c "select count(*) filter (where ok), count(*) filter (where not ok) from t.res")
+OK=$((OK+OK3+OK5)); BAD=$((BAD+BAD3+BAD5))
+echo "قاعدة البيانات: $OK ناجح، $BAD فاشل (v29 + v30 + v31)"
 echo "RESULT $OK / $((OK+BAD))"
 [ "$BAD" = "0" ] && [ "$OK" -gt 0 ]
