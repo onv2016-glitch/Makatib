@@ -1,5 +1,5 @@
 # أدوات مشتركة لاختبارات حسبة الموردين (Playwright بايثون، بلا خادم)
-import os, glob, json, sys, threading, http.server, socketserver, functools
+import os, math, glob, json, sys, threading, http.server, socketserver, functools
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -80,12 +80,16 @@ def overflow(pg):
       return {page:d.scrollWidth-d.clientWidth, nav:n?n.scrollWidth-n.clientWidth:0, tabs:n?n.querySelectorAll('button').length:0}}''')
 
 # أصل الحساب: رصيد المورد = افتتاحي + فواتير الاستلام − سندات الصرف (غير الملغاة)
+def line(b):
+    """مبلغ السطر = العدد × السعر مقرّباً للهللة (v37)، كما يظهر في الفاتورة"""
+    return math.floor(b['q'] * b['b'] * 100 + .5) / 100
+
 def oracle(s, n, a='0', z='9'):
     ob = [o for o in s.get('ob', []) if o.get('t') == 'off' and o['n'] == n and not o.get('x')]
     st = [b for b in s.get('stock', []) if b['off'] == n and not b.get('x')]
     vc = [v for v in s.get('vch', []) if v.get('k') == 's' and v['w'] == n and not v.get('x')]
-    open_ = sum(o['a'] for o in ob if o['d'] < a) + sum(b['q'] * b['b'] for b in st if b['d'] < a) - sum(v['a'] for v in vc if v['d'] < a)
-    bill = sum(o['a'] for o in ob if a <= o['d'] <= z) + sum(b['q'] * b['b'] for b in st if a <= b['d'] <= z)
+    open_ = sum(o['a'] for o in ob if o['d'] < a) + sum(line(b) for b in st if b['d'] < a) - sum(v['a'] for v in vc if v['d'] < a)
+    bill = sum(o['a'] for o in ob if a <= o['d'] <= z) + sum(line(b) for b in st if a <= b['d'] <= z)
     paid = sum(v['a'] for v in vc if a <= v['d'] <= z)
     return {'open': open_, 'bill': bill, 'paid': paid, 'rem': round(open_ + bill - paid, 2)}
 
